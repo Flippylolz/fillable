@@ -1,3 +1,4 @@
+import { Icon } from "../Icon";
 import { textFormats } from "./formatting";
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,7 +11,7 @@ import { FillForm } from "./FillForm";
 import { FIELD_LABEL_LIMIT, FIELD_RECORD_LIMIT } from "./fieldProperties";
 import "prosemirror-view/style/prosemirror.css";
 import "./editor.css";
-import { useSourceLayout, type SourcePresentation } from "./SourceLayout";
+import { FIT_WIDTH, useFitWidth, useSourceLayout, type SourcePresentation } from "./SourceLayout";
 
 /** The rendered canvas plus its scoped presentation rules, for print-only output. */
 export type PrintSource = { node: HTMLElement; rules: string; scope: string };
@@ -59,6 +60,7 @@ export function DocumentEditor({
   const { t, i18n } = useTranslation();
   const layout = useSourceLayout(sourcePresentation);
   const host = useRef<HTMLDivElement>(null);
+  useFitWidth(host, zoom === FIT_WIDTH && !!sourcePresentation?.section);
   const view = useRef<EditorAdapter | null>(null);
   const initial = useRef(initialDocument);
   const access = useRef({ canEdit, readOnly }); access.current = { canEdit, readOnly };
@@ -74,6 +76,8 @@ export function DocumentEditor({
   const [presentation, setPresentation] = useState<EditorPresentation>({ fields: [], active: "", review: null, unsupported: false, fieldValuesValid: true, composing: false, glyphCheckbox: false, canUndo: false, canRedo: false, suggestLabel: "" });
   const { fields: occurrences, active, review, unsupported, glyphCheckbox, canUndo, canRedo } = presentation;
   const [date, setDate] = useState("");
+  const [specialOpen, setSpecialOpen] = useState(false);
+  const specialId = useId();
   const [dateIssue, setDateIssue] = useState<ReturnType<EditorAdapter["fillDate"]>>(null);
   const dateHelp = useId();
   const [checkboxIssue, setCheckboxIssue] = useState<ReturnType<EditorAdapter["toggleGlyph"]>>(null);
@@ -165,7 +169,7 @@ export function DocumentEditor({
   }, [mode, t]);
 
   return (
-    <div className="document-workbench" data-highlight-fields={highlight} data-mode={mode} style={{ "--document-zoom": zoom } as CSSProperties}>
+    <div className="document-workbench" data-highlight-fields={highlight} data-mode={mode} style={{ "--document-zoom": zoom || 1 } as CSSProperties}>
       {mode === "fill" && <div className="fill-layout">
         <style>{layout.rules}</style>
         {reviewStale && <div role="alert" className="fill-review-stale"><p>{t("review.stale")}</p>{onReopen && <button type="button" onClick={onReopen}>{t("review.reopen")}</button>}</div>}
@@ -178,14 +182,21 @@ export function DocumentEditor({
         </div>
       </div>}
       <div className="document-tools">
-        <div role="group" aria-label={t("editor.formatSelection")}>
-          {textFormats.map(format => <button key={format} type="button" disabled={readOnly}
-            onMouseDown={event => event.preventDefault()}
-            onClick={() => view.current!.format(format)}>{t(`editor.${format}`)}</button>)}
+        <div className="document-actions">
+          <button type="button" className="icon-button" title={t("editor.undo")} aria-label={t("editor.undo")} disabled={readOnly || !canUndo}
+            onClick={() => view.current!.undo()}><Icon name="undo" /></button>
+          <button type="button" className="icon-button" title={t("editor.redo")} aria-label={t("editor.redo")} disabled={readOnly || !canRedo}
+            onClick={() => view.current!.redo()}><Icon name="redo" /></button>
         </div>
-        <label>
-          {t("editor.fieldLabel")}
+        <div className="document-format" role="group" aria-label={t("editor.formatSelection")}>
+          {textFormats.map(format => <button key={format} type="button" className="icon-button" disabled={readOnly}
+            title={t(`editor.${format}`)} aria-label={t(`editor.${format}`)}
+            onMouseDown={event => event.preventDefault()}
+            onClick={() => view.current!.format(format)}><Icon name={format} /></button>)}
+        </div>
+        <div className="document-create">
           <input
+            aria-label={t("editor.fieldLabel")} placeholder={t("editor.fieldLabel")}
             aria-invalid={creationIssue === "invalid_label" || undefined}
             aria-describedby={creationIssue === "invalid_label" ? creationErrorId : undefined}
             disabled={readOnly}
@@ -193,34 +204,39 @@ export function DocumentEditor({
             onFocus={() => view.current!.retainSelection(true)}
             onChange={(event) => setLabel(event.target.value)}
           />
-        </label>
-        <button disabled={readOnly}
-          onClick={() => setCreationIssue(view.current!.createField(label))}
-        >
-          {t("editor.createField")}
+          <button type="button" disabled={readOnly} title={t("editor.createField")} aria-label={t("editor.createField")}
+            onMouseDown={event => event.preventDefault()}
+            onClick={() => setCreationIssue(view.current!.createField(label))}>
+            {t("editor.addField")}
+          </button>
+        </div>
+        <button type="button" className="document-special-toggle" aria-expanded={specialOpen}
+          aria-controls={specialId} onClick={() => setSpecialOpen(open => !open)}>
+          <Icon name="checkbox" />{t("editor.special")}<Icon name="down" />
         </button>
-        <button disabled={readOnly || !canUndo}
-          onClick={() => view.current!.undo()}
-        >
-          {t("editor.undo")}
-        </button>
-        <button disabled={readOnly || !canRedo}
-          onClick={() => view.current!.redo()}
-        >
-          {t("editor.redo")}
-        </button>
-        <label>{t("editor.boxedDate")}
-          <input type="date" value={date} disabled={readOnly} aria-describedby={dateHelp}
-            onChange={event => { setDate(event.target.value); setDateIssue(null); }} />
-        </label>
-        <button disabled={readOnly || !date} onClick={() => setDateIssue(view.current!.fillDate(date))}>{t("editor.fillDateBoxes")}</button>
-        <p id={dateHelp}>{t("editor.dateBoxesHelp")}</p>
-        {dateIssue && <p role="alert">{t(`editor.dateBoxes.${dateIssue}`)}</p>}
-        <button disabled={readOnly || !glyphCheckbox} onClick={() => setCheckboxIssue(view.current!.toggleGlyph())}>{t("editor.toggleCheckbox")}</button>
-        <p id={checkboxHelp}>{t("editor.checkboxHelp")}</p>
-        {checkboxIssue && <p role="alert">{t(`editor.checkbox.${checkboxIssue}`)}</p>}
+        <details className="document-help">
+          <summary aria-label={t("editor.help")} title={t("editor.help")}><Icon name="help" /></summary>
+          <p>{t("editor.fieldHelp")}</p>
+        </details>
+        <div className="document-special" id={specialId} hidden={!specialOpen}>
+          <div>
+            <input type="date" value={date} disabled={readOnly} aria-describedby={dateHelp}
+              aria-label={t("editor.boxedDate")} title={t("editor.boxedDate")}
+              onChange={event => { setDate(event.target.value); setDateIssue(null); }} />
+            <button type="button" disabled={readOnly || !date}
+              onClick={() => setDateIssue(view.current!.fillDate(date))}>{t("editor.fillDateBoxes")}</button>
+            <p id={dateHelp}>{t("editor.dateBoxesHelp")}</p>
+            {dateIssue && <p role="alert">{t(`editor.dateBoxes.${dateIssue}`)}</p>}
+          </div>
+          <div>
+            <button type="button" disabled={readOnly || !glyphCheckbox} aria-describedby={checkboxHelp}
+              onClick={() => setCheckboxIssue(view.current!.toggleGlyph())}><Icon name="checkbox" />{t("editor.toggleCheckbox")}</button>
+            <p id={checkboxHelp}>{t("editor.checkboxHelp")}</p>
+            {checkboxIssue && <p role="alert">{t(`editor.checkbox.${checkboxIssue}`)}</p>}
+          </div>
+        </div>
         {creationIssue && <p role="alert" id={creationErrorId}>{t(`editor.creation.${creationIssue}`, { labelLimit: new Intl.NumberFormat(i18n.resolvedLanguage).format(FIELD_LABEL_LIMIT), fieldLimit: new Intl.NumberFormat(i18n.resolvedLanguage).format(FIELD_RECORD_LIMIT) })}</p>}
-        {unsupported && <p>{t("editor.unsupported")}</p>}
+        {unsupported && <p className="document-warning">{t("editor.unsupported")}</p>}
       </div>
       <style>{layout.rules}</style>
       <div ref={host} className="document-canvas" data-layout={layout.scope} />

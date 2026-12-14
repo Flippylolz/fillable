@@ -3323,3 +3323,50 @@ now records that limitation and requires verified connection details before any
 target-specific update. Local documentation links, private-record exclusion and
 `git diff --check` pass. No application code changed; application coverage was not
 remeasured locally. Required PR CI and merge evidence remain pending.
+
+## E09.50 — Focused light interface across all four pages
+
+Status: in_review. Follow-up to E09.22–24 and E09.36–37 on the deployed
+four-page product. Keep the existing document model, storage, security, language
+persistence and version badge contracts. Acceptance requires a consistent light
+shell, a clear path through sign-in and upload, more legible gallery, profile and
+workspace actions, accessible keyboard and touch interactions, responsive layouts
+and bilingual feedback. Verify with synthetic data on desktop and mobile, both
+catalogs and the independent 100% line and branch gates.
+
+On 2026-12-14 the four pages adopted a light layout with responsive navigation.
+The public language selector preserves entered credentials. Library links
+support browser history, upload drafts retain their destination, and the same
+items can appear in a grid or a list. Profile responses stay next to the relevant
+form. The workspace opens with compact navigation, groups editing actions, fits
+the source page to the available width and supports Ctrl+S or Command+S.
+The document model, API, saved language preference and D022 badge are unchanged.
+
+Local Docker checks passed Ruff, mypy, ESLint, both catalog checks and the
+production build. All 594 backend tests passed with 4,595/4,595 lines and
+1,488/1,488 branches. All 457 frontend tests passed with 2,089/2,089 lines
+and 2,413/2,413 branches. All seven development and 72 production browser
+tests passed, including desktop and mobile document editing and reopening.
+Synthetic browser checks covered widths from 320 to 1,440 pixels, both languages,
+keyboard focus, upload cancellation and browser history. The independent
+LibreOffice proof passed for unchanged, edited and multiline exports. Microsoft
+Word was not tested.
+
+[PR #210](https://github.com/Flippylolz/fillable/pull/210) passed both browser
+suites on GitHub but the fresh render build could no longer install the pinned
+LibreOffice Writer 25.2.3 Debian update 8. The QA image now pins the available
+Trixie security build `4:26.8.3.1-0+deb13u1`. The original rendering assertions
+passed locally on arm64 and amd64. Application images are unchanged.
+
+The unmodified upgrade and crash recovery job passed on GitHub. Local Compose
+5.8.1 rejected an attempt to stop a maintenance service absent from the pinned
+old release. A temporary local driver omitted that name only from the old stack
+stop command and passed the full exercise. The repository driver is unchanged.
+See the PR for final required checks and merge evidence.
+
+The second CI run exposed intermittent selection loss in the keyboard field
+creation journey. The development editor now imports the shared styles, the
+test checks the caret in the target cell before extending the selection and
+the Create field button preserves focus on mouse down. With that behavior the
+complete selection, creation, undo, language change, export and reopen journey
+passed 30 consecutive runs. The exact selected-text assertions remain in place.

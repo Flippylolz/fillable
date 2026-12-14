@@ -1,3 +1,5 @@
+import { FIT_WIDTH } from "../editor/SourceLayout";
+import { Icon } from "../Icon";
 import { usePreviewReady } from "./usePreviewReady";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -27,10 +29,11 @@ export function Workspace({ identity, dirty, onDirty, csrfToken, onBack, onOpenR
   onBack?: () => void; onOpenResource?: (identity: string) => void; onChanged?: () => void; onPreviewReady?: () => void; onBusy?: (busy: boolean) => void;
 }) {
   const { t } = useTranslation();
+  const saveButton = useRef<HTMLButtonElement>(null);
   const [saved, setSaved] = useState<components["schemas"]["ContentInfo"] | null>(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
-  const [zoom, setZoom] = useState(1), [highlight, setHighlight] = useState(true);
+  const [zoom, setZoom] = useState(FIT_WIDTH), [highlight, setHighlight] = useState(true);
   const [autosave, setAutosave] = useState(true);
   const [settingsBusy, setSettingsBusy] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false), [editorEpoch, setEditorEpoch] = useState(0);
@@ -139,28 +142,33 @@ export function Workspace({ identity, dirty, onDirty, csrfToken, onBack, onOpenR
       }).catch(() => { if (!controller.signal.aborted) setError("internal_error"); });
     return () => controller.abort();
   }, [identity, attempt]);
-  return <section className="workspace" aria-labelledby="workspace-title">
+  return <section className="workspace" aria-labelledby="workspace-title" onKeyDown={event => {
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "s") {
+      event.preventDefault();
+      saveButton.current?.click();
+    }
+  }}>
     <div className="workspace-toolbar"><div className="workspace-toolbar-main">
-      {onBack && <button type="button" disabled={mutating} onClick={onBack}>{t("workspace.back")}</button>}
+      {onBack && <button type="button" className="icon-button" disabled={mutating} onClick={onBack} title={t("workspace.back")} aria-label={t("workspace.back")}><Icon name="back" /></button>}
       <div className="workspace-titles">
         <h2 id="workspace-title">{saved ? saved.resource.title : t("workspace.title")}</h2>
         {saved && <p>{t(saved.resource.kind === "template" ? "workspace.template" : "workspace.document")}</p>}
       </div>
       {saved && <div className="workspace-view-switch" role="group" aria-label={t("workspace.viewSwitch")}>
         <button type="button" aria-pressed={viewMode === "document"} disabled={historyOpen}
-          onClick={() => setViewMode("document")}>{t("workspace.viewDocument")}</button>
+          onClick={() => setViewMode("document")}><Icon name="document" />{t("workspace.viewDocument")}</button>
         <button type="button" aria-pressed={viewMode === "fill"} disabled={historyOpen}
-          onClick={() => setViewMode("fill")}>{t("workspace.viewFill")}</button>
+          onClick={() => setViewMode("fill")}><Icon name="edit" />{t("workspace.viewFill")}</button>
       </div>}
     </div>{saved && <div className="workspace-save-actions">
-      <button type="button" className="primary" disabled={historyOpen || mutating || !!restoring.pending || restoring.conflict || saving.conflict || (!saving.pending && (revision === saving.acknowledged || !valid || composing || access.status !== "active"))}
+      <button type="button" ref={saveButton} className="primary" aria-keyshortcuts="Control+s Meta+s" disabled={historyOpen || mutating || !!restoring.pending || restoring.conflict || saving.conflict || (!saving.pending && (revision === saving.acknowledged || !valid || composing || access.status !== "active"))}
         onClick={() => void saving.save()}>{t(saving.busy ? "save.saving" : saving.pending ? "save.retry" : "save.action")}</button>
       {saved.resource.kind === "template" && !historyOpen && <button type="button" disabled={mutating || saving.pending || saving.conflict || !!restoring.pending || restoring.conflict || composing}
-        onClick={openCopyPrompt}>{t("workspace.saveToDocuments")}</button>}
+        className="workspace-save-copy" title={t("workspace.saveToDocuments")} onClick={openCopyPrompt}><Icon name="copy" /><span>{t("workspace.saveToDocuments")}</span></button>}
       {!historyOpen && <DownloadSaved item={saved.resource} disabled={false} />}
       {!historyOpen && <button type="button" disabled={mutating || saving.pending || saving.conflict || !!restoring.pending || restoring.conflict || composing}
-        onClick={() => void printDocument()}>{t("workspace.print")}</button>}
-      <button type="button" disabled={mutating || composing} aria-expanded={historyOpen} onClick={() => { setHistoryOpen(value => !value); setCopyOpen(false); }}>{t(historyOpen ? "history.close" : "history.open")}</button></div>}</div>
+        className="icon-button" title={t("workspace.print")} aria-label={t("workspace.print")} onClick={() => void printDocument()}><Icon name="print" /></button>}
+      <button type="button" disabled={mutating || composing} className="workspace-history-toggle" title={t(historyOpen ? "history.close" : "history.open")} aria-expanded={historyOpen} onClick={() => { setHistoryOpen(value => !value); setCopyOpen(false); }}><Icon name="history" /><span>{t(historyOpen ? "history.close" : "history.open")}</span></button></div>}</div>
     {copyOpen && !historyOpen && saved?.resource.kind === "template" && <CopyPrompt initialTitle={copyDefault} busy={copyBusy} error={copyError}
       disabled={saving.conflict || !!restoring.pending || restoring.conflict} onSubmit={title => void createCopy(title)} onCancel={() => setCopyOpen(false)} />}
     {printFallback && !historyOpen && <div className="workspace-print-fallback" role="alert">
@@ -173,14 +181,15 @@ export function Workspace({ identity, dirty, onDirty, csrfToken, onBack, onOpenR
     </div>}
     {error && <div role="alert"><p>{apiErrorMessage(error)}</p><button onClick={() => setAttempt(value => value + 1)}>{t("workspace.retry")}</button></div>}
     {!saved && !error && <p role="status">{t("workspace.loading")}</p>}
-    {saved && <><div className="workspace-access">
-      <p role="status">{t(`lease.${access.status}`)}</p>
+    {saved && <><div className="workspace-status"><div className="workspace-access">
+      <p role="status" data-access={access.status}>{t(`lease.${access.status}`)}</p>
       {access.error && <p role="alert">{["lease_busy", "lease_lost", "revision"].includes(access.error) ? t(`lease.${access.error}`) : apiErrorMessage(access.error)}</p>}
       {access.status === "paused" && (access.error === "revision"
         ? <button type="button" onClick={reopen}>{t("review.reopen")}</button>
         : <button type="button" onClick={access.retry}>{t("lease.retry")}</button>)}
-    </div><p role="status" className="workspace-save-state">{t(saving.busy ? "save.saving" : unsaved ? "workspace.unsaved" : saving.acknowledged ? "save.saved" : "workspace.saved")}</p>
+    </div><p role="status" className="workspace-save-state" data-unsaved={unsaved}>{t(saving.busy ? "save.saving" : unsaved ? "workspace.unsaved" : saving.acknowledged ? "save.saved" : "workspace.saved")}</p>
       <p className="workspace-autosave-state">{t(!autosave ? "autosave.off" : saving.busy ? "save.saving" : autosavePaused ? "autosave.paused" : "autosave.on")}</p>
+    </div>
       {saving.error && <div className="workspace-save-error" role="alert">
         <p>{["revision", "lease_lost", "composing", "invalid_fields", "file_too_large", "upload_timeout", "upload_busy", "operation_in_progress", "operation_aborted", "invalid_document"].includes(saving.error)
           ? t(`save.${saving.error}`) : apiErrorMessage(saving.error)}</p>
@@ -199,6 +208,7 @@ export function Workspace({ identity, dirty, onDirty, csrfToken, onBack, onOpenR
         dirty={dirty || unsaved} blocked={saving.pending || saving.conflict || !!restoring.pending || restoring.conflict || access.status !== "active"}
         busy={mutating} onRestore={restoreSelected} onReopen={reopen} />}
       <div style={{ display: historyOpen ? "none" : undefined }}>
+      <div className="workspace-options">
       <WorkspaceSettings key={`settings:${editorEpoch}`} open={settingsOpen} onOpenChange={setSettingsOpen} item={saved.resource} csrfToken={csrfToken} zoom={zoom} highlight={highlight} onZoom={setZoom} onHighlight={setHighlight} autosave={autosave} onAutosave={setAutosave}
         disabled={saving.pending || mutating || saving.conflict || !!restoring.pending || restoring.conflict} onDirty={setTitleDirty} onBusy={setSettingsBusy} onReopen={reopen}
         onResource={resource => { setSaved(current => current ? { ...current, resource } : current); onChanged?.(); }} />
@@ -209,6 +219,7 @@ export function Workspace({ identity, dirty, onDirty, csrfToken, onBack, onOpenR
         {(discovery.error || discovery.paused) && <button type="button" disabled={discovery.busy} onClick={() => discovery.reload()}>{t("processing.refresh")}</button>}
         {!discovery.error && (discovery.status === "failed" || discovery.status === "not_started") && <button type="button" disabled={discovery.busy} onClick={() => discovery.reload(true)}>{t(discovery.status === "failed" ? "processing.retry" : "processing.start")}</button>}
         {discovery.status === "stale" && <button type="button" onClick={reopen}>{t("review.reopen")}</button>}
+      </div>
       </div>
       <DocumentEditor key={`editor:${editorEpoch}`} initialDocument={saved.document} sourcePresentation={saved.presentation} discoverySnapshot={discovery.snapshot} sourceVersion={saved.resource.current_version_id} onReopen={reopen}
           mode={viewMode} onModeChange={setViewMode}

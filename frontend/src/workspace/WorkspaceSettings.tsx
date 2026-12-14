@@ -1,3 +1,5 @@
+import { FIT_WIDTH } from "../editor/SourceLayout";
+import { Icon } from "../Icon";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { api, apiErrorMessage } from "../api";
@@ -57,7 +59,7 @@ export function WorkspaceSettings({ item, csrfToken, zoom, highlight, onZoom, on
   return <details className="workspace-settings" open={open} onToggle={event => {
     const next = (event.target as HTMLDetailsElement).open;
     if (next !== open) onOpenChange(next);
-  }}><summary>{t("workspace.settings")}</summary>
+  }}><summary><Icon name="settings" />{t("workspace.settings")}<Icon name="down" /></summary>
     <div className="workspace-settings-body">
       <form onSubmit={rename}>
         <label>{t("workspace.name")}<input value={title} aria-invalid={error === "invalid_title" || undefined} aria-describedby={error ? errorId : undefined}
@@ -73,6 +75,7 @@ export function WorkspaceSettings({ item, csrfToken, zoom, highlight, onZoom, on
       {onAutosave && <div className="workspace-autosave-option"><label className="workspace-highlight"><input type="checkbox" checked={autosave} onChange={event => onAutosave(event.target.checked)} />{t("autosave.enable")}</label><p>{t("autosave.storage")}</p></div>}
       <div className="workspace-view-settings">
         <label>{t("workspace.zoom")}<select value={zoom} onChange={event => onZoom(Number(event.target.value))}>
+          <option value={FIT_WIDTH}>{t("workspace.fitWidth")}</option>
           {[0.5, 0.75, 1, 1.25, 1.5, 2].map(value => <option key={value} value={value}>{new Intl.NumberFormat(i18n.resolvedLanguage, { style: "percent", maximumFractionDigits: 0 }).format(value)}</option>)}
         </select></label>
         <label className="workspace-highlight"><input type="checkbox" checked={highlight} onChange={event => onHighlight(event.target.checked)} />{t("workspace.highlight")}</label>
