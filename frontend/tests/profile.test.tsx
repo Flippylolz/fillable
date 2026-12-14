@@ -272,3 +272,17 @@ test("invalid display names stay local and preserve the draft", async () => {
     expect(onSession).not.toHaveBeenCalled();
   }
 });
+
+test("the password form remasks its inputs and reports validation next to the submission", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(usage)));
+  show();
+  await screen.findByRole("meter");
+  const reveal = screen.getByRole("checkbox", { name: "Показати паролі" });
+  passwords("Different password");
+  fireEvent.click(reveal);
+  expect(screen.getByLabelText("Новий пароль")).toHaveAttribute("type", "text");
+  fireEvent.submit(passwordForm());
+  expect(passwordForm()).toContainElement(screen.getByRole("alert"));
+  expect(reveal).not.toBeChecked();
+  expect(screen.getByLabelText("Новий пароль")).toHaveAttribute("type", "password");
+});

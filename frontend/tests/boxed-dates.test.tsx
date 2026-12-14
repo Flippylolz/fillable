@@ -66,6 +66,7 @@ test("localized date action fills the actual editor selection and respects read-
   await setLanguage("en"); const reader=vi.fn(),change=vi.fn();
   const ui=(readOnly=false)=><I18nextProvider i18n={i18n}><DocumentEditor initialDocument={state().doc.toJSON()} readOnly={readOnly} onReader={reader} onSnapshot={change}/></I18nextProvider>;
   const view=render(ui());
+  fireEvent.click(screen.getByRole("button", { name: "Dates and checkboxes", expanded: false }));
   fireEvent.change(screen.getByLabelText("Date in boxes"),{target:{value:"2026-01-23"}});
   fireEvent.click(screen.getByRole("button",{name:"Fill selected date boxes"}));
   expect(screen.getByRole("alert")).toHaveTextContent("Select only");

@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useEffect, useId, type RefObject } from "react";
 
 export type SourcePresentation = { [key: string]: object } | null;
 const properties = new Set(["left", "clear", "float", "display", "position", "font-variant", "text-transform", "font-family", "font-size", "font-weight", "font-style", "text-decoration", "color", "line-height", "margin-top", "margin-bottom", "margin-left", "margin-right", "text-indent", "text-align", "break-before", "border-collapse", "table-layout", "width", "height", "min-height", "vertical-align", "padding", "padding-top", "padding-bottom", "padding-left", "padding-right", "border", "border-top", "border-bottom", "border-left", "border-right", "box-sizing", "background", "margin"]);
@@ -20,4 +20,28 @@ export function sourceRules(scope: string, presentation: SourcePresentation) {
 export function useSourceLayout(presentation: SourcePresentation | undefined) {
   const scope = useId();
   return { scope, rules: sourceRules(scope, presentation ?? null) };
+}
+
+// The zoom selector uses positive numbers for explicit scales.
+export const FIT_WIDTH = 0;
+
+/** Measure the retained Word page in unscaled CSS pixels. Zoom only the editor
+ * surface so resizing never changes source widths, selection or print markup. */
+export function useFitWidth(host: RefObject<HTMLElement | null>, enabled: boolean) {
+  useEffect(() => {
+    if (!enabled || typeof ResizeObserver === "undefined") return;
+    const canvas = host.current!;
+    const observer = new ResizeObserver(([entry]) => {
+      const page = canvas.querySelector<HTMLElement>('section[data-part="word/document.xml"]');
+      const available = entry.contentRect.width;
+      if (available && page?.offsetWidth) {
+        canvas.style.setProperty("--document-zoom", String(Math.min(1, available / page.offsetWidth)));
+      }
+    });
+    observer.observe(canvas);
+    return () => {
+      observer.disconnect();
+      canvas.style.removeProperty("--document-zoom");
+    };
+  }, [enabled, host]);
 }

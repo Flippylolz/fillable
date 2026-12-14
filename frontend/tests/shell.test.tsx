@@ -122,3 +122,45 @@ test("the drawer scrim closes the navigation", async () => {
   fireEvent.click(document.querySelector(".shell-scrim")!);
   expect(document.getElementById("app-sidebar")).not.toHaveClass("app-sidebar-open");
 });
+
+test("library links support bookmarks and Back without duplicate navigation", async () => {
+  vi.stubGlobal("fetch", vi.fn(async (request: Request) => defaults(request)));
+  window.history.replaceState(null, "", "/documents?view=document");
+  show();
+  await screen.findByText(/Документів ще немає/);
+  const documents = screen.getByRole("link", { name: "Мої документи" });
+  const push = vi.spyOn(window.history, "pushState");
+  fireEvent.click(documents);
+  expect(push).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("link", { name: "Кошик" }));
+  expect(window.location.search).toBe("?view=trash");
+  expect(push).toHaveBeenCalledOnce();
+  window.history.replaceState(null, "", documents.getAttribute("href")!);
+  fireEvent.popState(window);
+  await screen.findByText(/Документів ще немає/);
+  expect(documents).toHaveAttribute("aria-current", "page");
+  expect(push).toHaveBeenCalledOnce();
+});
+
+test("navigation can collapse and a mobile drawer returns focus and unblocks content on resize", async () => {
+  vi.stubGlobal("fetch", vi.fn(async (request: Request) => defaults(request)));
+  const { container } = show();
+  await screen.findByText(/Шаблонів ще немає/);
+  fireEvent.click(screen.getByRole("button", { name: "Згорнути панель" }));
+  const expand = screen.getByRole("button", { name: "Розгорнути панель" });
+  expect(expand).toHaveAttribute("aria-expanded", "false");
+  fireEvent.click(expand);
+  const menu = screen.getByRole("button", { name: "Меню" });
+  const main = container.querySelector(".app-content");
+  vi.stubGlobal("innerWidth", 390);
+  fireEvent.click(menu);
+  fireEvent.resize(window);
+  expect(main).toHaveAttribute("inert");
+  fireEvent.click(screen.getByRole("button", { name: "Закрити навігацію" }));
+  expect(menu).toHaveFocus();
+  fireEvent.click(menu);
+  vi.stubGlobal("innerWidth", 1024);
+  fireEvent.resize(window);
+  expect(main).not.toHaveAttribute("inert");
+  expect(menu).toHaveAttribute("aria-expanded", "false");
+});
