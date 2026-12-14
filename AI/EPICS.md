@@ -3344,7 +3344,7 @@ The document model, API, saved language preference and D022 badge are unchanged.
 
 Local Docker checks passed Ruff, mypy, ESLint, both catalog checks and the
 production build. All 594 backend tests passed with 4,595/4,595 lines and
-1,488/1,488 branches. All 457 frontend tests passed with 2,088/2,088 lines
+1,488/1,488 branches. All 457 frontend tests passed with 2,089/2,089 lines
 and 2,413/2,413 branches. All seven development and 72 production browser
 tests passed, including desktop and mobile document editing and reopening.
 Synthetic browser checks covered widths from 320 to 1,440 pixels, both languages,
@@ -3363,3 +3363,10 @@ The unmodified upgrade and crash recovery job passed on GitHub. Local Compose
 old release. A temporary local driver omitted that name only from the old stack
 stop command and passed the full exercise. The repository driver is unchanged.
 See the PR for final required checks and merge evidence.
+
+The second CI run exposed intermittent selection loss in the keyboard field
+creation journey. The development editor now imports the shared styles, the
+test checks the caret in the target cell before extending the selection and
+the Create field button preserves focus on mouse down. With that behavior the
+complete selection, creation, undo, language change, export and reopen journey
+passed 30 consecutive runs. The exact selected-text assertions remain in place.

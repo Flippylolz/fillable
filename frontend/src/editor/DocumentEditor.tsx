@@ -205,6 +205,7 @@ export function DocumentEditor({
             onChange={(event) => setLabel(event.target.value)}
           />
           <button type="button" disabled={readOnly} title={t("editor.createField")} aria-label={t("editor.createField")}
+            onMouseDown={event => event.preventDefault()}
             onClick={() => setCreationIssue(view.current!.createField(label))}>
             {t("editor.addField")}
           </button>
