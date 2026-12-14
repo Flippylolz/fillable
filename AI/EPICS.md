@@ -3345,9 +3345,21 @@ The document model, API, saved language preference and D022 badge are unchanged.
 Local Docker checks passed Ruff, mypy, ESLint, both catalog checks and the
 production build. All 594 backend tests passed with 4,595/4,595 lines and
 1,488/1,488 branches. All 457 frontend tests passed with 2,088/2,088 lines
-and 2,413/2,413 branches. The seven development browser tests passed.
+and 2,413/2,413 branches. All seven development and 72 production browser
+tests passed, including desktop and mobile document editing and reopening.
 Synthetic browser checks covered widths from 320 to 1,440 pixels, both languages,
 keyboard focus, upload cancellation and browser history. The independent
 LibreOffice proof passed for unchanged, edited and multiline exports. Microsoft
-Word was not tested. See the task PR for the final production browser run,
-recovery results, required checks and merge evidence.
+Word was not tested.
+
+[PR #210](https://github.com/Flippylolz/fillable/pull/210) passed both browser
+suites on GitHub but the fresh render build could no longer install the pinned
+LibreOffice Writer 25.2.3 Debian update 8. The QA image now pins the available
+Trixie security build `4:26.8.3.1-0+deb13u1`. The original rendering assertions
+passed locally on arm64 and amd64. Application images are unchanged.
+
+The unmodified upgrade and crash recovery job passed on GitHub. Local Compose
+5.8.1 rejected an attempt to stop a maintenance service absent from the pinned
+old release. A temporary local driver omitted that name only from the old stack
+stop command and passed the full exercise. The repository driver is unchanged.
+See the PR for final required checks and merge evidence.
