@@ -35,7 +35,7 @@ export function ProcessingStatus({ item, csrfToken, disabled }: { item: Resource
     return () => { controller.abort(); clearTimeout(timer); };
   }, [item.id, item.current_version_id, csrfToken, request]);
 
-  return <div className="library-processing">
+  return <div className="library-processing" data-status={status}>
     <p role="status">{t(`processing.${status}`)}</p>
     {error && <><p role="alert">{apiErrorMessage(error)}</p><button type="button" disabled={busy} onClick={() => setRequest({ method: "GET" })}>{t("processing.refresh")}</button></>}
     {!error && (status === "failed" || status === "not_started") && <button type="button" disabled={busy || disabled} onClick={() => setRequest({ method: "POST" })}>{t(status === "failed" ? "processing.retry" : "processing.start")}</button>}

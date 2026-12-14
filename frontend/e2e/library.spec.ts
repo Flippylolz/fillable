@@ -17,6 +17,36 @@ test("library uploads both kinds, retries safely, and keeps drafts across a lang
   await page.getByRole("button", { name: "Увійти", exact: true }).click();
   await expect(page).toHaveURL(/\/documents$/);
   await expect(page.getByRole("heading", { name: "Шаблони", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Список", exact: true }).click();
+  await openNavigation(page);
+  if (testInfo.project.name === "mobile") {
+    await expect(page.getByRole("link", { name: "Fillable — на головну" })).toBeFocused();
+    // Even programmatic focus cannot reach the gallery behind the drawer.
+    await page.locator(".library-layout button").last().evaluate(button => button.focus());
+    await expect(page.getByRole("link", { name: "Fillable — на головну" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("button", { name: "Меню" })).toBeFocused();
+    await openNavigation(page);
+  }
+  await page.getByRole("link", { name: "Мої документи" }).click();
+  await expect(page).toHaveURL(/\/documents\?view=document$/);
+  await openUploadPanel(page);
+  await expect(page.getByRole("combobox", { name: "Зберегти як" })).toHaveValue("document");
+  const picker = page.getByLabel("Файл DOCX", { exact: true });
+  await expect(picker).toBeFocused();
+  await picker.setInputFiles(file);
+  await page.getByRole("button", { name: "Прибрати файл" }).click();
+  await expect(picker).toHaveValue("");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Завантажити DOCX" })).toBeFocused();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/documents$/);
+  await expect(page.getByRole("button", { name: "Список", pressed: true })).toBeVisible();
+  await page.goForward();
+  await expect(page.getByRole("heading", { name: "Мої документи", exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "Шаблони", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Сітка", exact: true }).click();
   let pollFailure = true;
   let uploadedTemplate = "";
   await page.route("**/api/documents/*/processing", async route => {
@@ -41,6 +71,7 @@ test("library uploads both kinds, retries safely, and keeps drafts across a lang
     await route.continue();
   });
   await openUploadPanel(page);
+  await expect(page.getByRole("combobox", { name: "Зберегти як" })).toHaveValue("template");
   await page.getByLabel("Файл DOCX", { exact: true }).setInputFiles(file);
   await page.getByLabel("Назва документа", { exact: true }).fill(templateTitle);
   await page.getByRole("button", { name: "Завантажити та зберегти", exact: true }).click();
@@ -150,7 +181,7 @@ test("library uploads both kinds, retries safely, and keeps drafts across a lang
   expect(await readFile((await (await documentDownload).path())!)).toEqual(bytes);
   page.once("dialog", dialog => dialog.dismiss());
   await page.getByRole("article", { name: documentTitle }).getByRole("link", { name: documentTitle, exact: true }).click();
-  await expect(page).toHaveURL(/\/documents$/);
+  await expect(page).toHaveURL(/\/documents\?view=document$/);
   page.once("dialog", dialog => dialog.accept());
   await page.getByRole("article", { name: documentTitle }).getByRole("link", { name: documentTitle, exact: true }).click();
   await expect(page.getByRole("heading", { name: documentTitle, exact: true })).toBeVisible();

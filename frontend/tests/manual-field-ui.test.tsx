@@ -20,7 +20,10 @@ test("manual label errors preserve input/selection and removal exposes a recover
   fireEvent.click(within(proposal).getByRole("button", { name: "Go to location" }));
   const input = screen.getByRole("textbox", { name: "New field label" });
   fireEvent.change(input, { target: { value: "🙂".repeat(257) } });
-  fireEvent.click(screen.getByRole("button", { name: "Create field from selection" }));
+  const create = screen.getByRole("button", { name: "Create field from selection" });
+  // Keep the selection in the editor until the click has applied the command.
+  expect(fireEvent.mouseDown(create)).toBe(false);
+  fireEvent.click(create);
   expect(input).toHaveAttribute("aria-invalid", "true");
   expect(input).toHaveAccessibleDescription(/256/);
   expect(changed).not.toHaveBeenCalled();

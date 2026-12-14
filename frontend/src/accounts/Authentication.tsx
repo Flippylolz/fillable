@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type 
 import { useTranslation } from "react-i18next";
 import type { components } from "../../generated/api";
 import { api, apiErrorMessage } from "../api";
+import { Icon } from "../Icon";
 import { setLanguage } from "../i18n";
 import "./authentication.css";
 import { protectSession } from "./requestBoundary";
@@ -34,6 +35,9 @@ export function Authentication({
   const [password, setPassword] = useState("");
   const [loginIssue, setLoginIssue] = useState("");
   const [passwordIssue, setPasswordIssue] = useState("");
+  const [visible, setVisible] = useState(false);
+  const loginId = useId();
+  const passwordId = useId();
   const loginIssueId = useId();
   const passwordIssueId = useId();
   const leaveGuard = useRef<() => boolean>(() => true);
@@ -63,11 +67,11 @@ export function Authentication({
       .then(({ data, error }) => {
         if (controller.signal.aborted) return;
         if (data) accept(data);
-        else setError(apiErrorMessage(error.error.code));
+        else setError(error.error.code);
       })
       .catch(() => {
         if (!controller.signal.aborted)
-          setError(apiErrorMessage("internal_error"));
+          setError("internal_error");
       })
       .finally(() => {
         if (!controller.signal.aborted) setBusy(false);
@@ -85,12 +89,16 @@ export function Authentication({
       const nextPasswordIssue = password ? "" : "passwordRequired";
       setLoginIssue(nextLoginIssue);
       setPasswordIssue(nextPasswordIssue);
-      if (nextLoginIssue || nextPasswordIssue) return;
+      if (nextLoginIssue || nextPasswordIssue) {
+        document.getElementById(nextLoginIssue ? loginId : passwordId)!.focus();
+        return;
+      }
       if ((login.includes("\0") || /[\ud800-\udfff]/u.test(login))) {
         setError("invalid_request");
         return;
       }
     }
+    setVisible(false);
     setBusy(true);
     setError("");
     try {
@@ -106,10 +114,10 @@ export function Authentication({
         setRecovering(false);
         setPassword("");
       } else {
-        setError(apiErrorMessage(result.error.error.code));
+        setError(result.error.error.code);
       }
     } catch {
-      setError(apiErrorMessage("internal_error"));
+      setError("internal_error");
     } finally {
       setBusy(false);
     }
@@ -123,7 +131,7 @@ export function Authentication({
       {!session && (
         <>
           <p>{t(busy ? "auth.loading" : "auth.unavailable")}</p>
-          {error && <p role="alert">{error}</p>}
+          {error && <p role="alert">{apiErrorMessage(error)}</p>}
           {!busy && (
             <button onClick={() => setAttempt((value) => value + 1)}>
               {t("auth.retry")}
@@ -133,64 +141,80 @@ export function Authentication({
       )}
       {session?.user && (
         <>
-          {error && <p role="alert">{error}</p>}
+          {error && <p role="alert">{apiErrorMessage(error)}</p>}
           {recovering && <Reauthentication owner={session.user} onRecovered={recovered} allowDiscard={() => leaveGuard.current()} />}
           <div hidden={recovering} inert={recovering}>{children(session, { accept, busy, paused: recovering, setBusy: setChildBusy, setLeaveGuard, logout: () => { void submit(); } })}</div>
         </>
       )}
       {session && !session.user && (
         <form onSubmit={(event) => void submit(event)}>
-          <h2>{t("auth.login")}</h2>
-          {/* Reserved feedback row: the invalid-credentials alert appears
-              inside the card without shifting the surrounding layout. */}
-          <div
-            className="login-feedback"
-            role={error ? "alert" : undefined}
-          >
-            {error}
+          <div className="login-heading">
+            <h2>{t("auth.welcome")}</h2>
+            <p className="login-feedback" role={error ? "alert" : undefined}>
+              {error ? apiErrorMessage(error) : t("auth.intro")}
+            </p>
           </div>
-          <label>
-            {t("auth.identifier")}
-            <input
-              type="text"
-              autoComplete="username"
-              maxLength={254}
-              value={login}
-              aria-invalid={loginIssue ? true : undefined}
-              aria-describedby={loginIssue ? loginIssueId : undefined}
-              onChange={(event) => {
-                setLogin(event.target.value);
-                setLoginIssue("");
-              }}
-            />
-          </label>
-          {loginIssue && (
-            <p className="field-issue" id={loginIssueId}>
-              {t(`auth.${loginIssue}`)}
-            </p>
-          )}
-          <label>
-            {t("auth.password")}
-            <input
-              type="password"
-              autoComplete="current-password"
-              maxLength={1024}
-              value={password}
-              aria-invalid={passwordIssue ? true : undefined}
-              aria-describedby={passwordIssue ? passwordIssueId : undefined}
-              onChange={(event) => {
-                setPassword(event.target.value);
-                setPasswordIssue("");
-              }}
-            />
-          </label>
-          {passwordIssue && (
-            <p className="field-issue" id={passwordIssueId}>
-              {t(`auth.${passwordIssue}`)}
-            </p>
-          )}
+          <div className="login-field">
+            <label htmlFor={loginId}>{t("auth.identifier")}</label>
+            <div className="login-control">
+              <Icon name="user" />
+              <input
+                id={loginId}
+                type="text"
+                placeholder={t("auth.loginHint")}
+                autoCapitalize="none"
+                spellCheck={false}
+                autoComplete="username"
+                maxLength={254}
+                value={login}
+                aria-invalid={loginIssue ? true : undefined}
+                aria-describedby={loginIssue ? loginIssueId : undefined}
+                onChange={(event) => {
+                  setLogin(event.target.value);
+                  setError("");
+                  setLoginIssue("");
+                }}
+              />
+            </div>
+            {loginIssue && (
+              <p className="field-issue" id={loginIssueId}>
+                {t(`auth.${loginIssue}`)}
+              </p>
+            )}
+          </div>
+          <div className="login-field">
+            <label htmlFor={passwordId}>{t("auth.password")}</label>
+            <div className="login-control">
+              <Icon name="lock" />
+              <input
+                id={passwordId}
+                type={visible ? "text" : "password"}
+                placeholder={t("auth.passwordHint")}
+                autoComplete="current-password"
+                maxLength={1024}
+                value={password}
+                aria-invalid={passwordIssue ? true : undefined}
+                aria-describedby={passwordIssue ? passwordIssueId : undefined}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  setError("");
+                  setPasswordIssue("");
+                }}
+              />
+              <button type="button" className="icon-button" disabled={busy}
+                aria-label={t(visible ? "auth.hidePassword" : "auth.showPassword")}
+                onClick={() => setVisible(value => !value)}>
+                <Icon name={visible ? "hidden" : "eye"} />
+              </button>
+            </div>
+            {passwordIssue && (
+              <p className="field-issue" id={passwordIssueId}>
+                {t(`auth.${passwordIssue}`)}
+              </p>
+            )}
+          </div>
           <button type="submit" className="primary" disabled={busy || childBusy || recovering}>
-            {t("auth.login")}
+            {t(busy ? "auth.signingIn" : "auth.login")} <Icon name="next" />
           </button>
         </form>
       )}

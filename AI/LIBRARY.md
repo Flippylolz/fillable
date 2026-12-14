@@ -2,10 +2,9 @@
 
 E03.1 connects `/documents` to the owned-resource upload/list API described in
 [Document persistence](DOCUMENT_PERSISTENCE.md). Templates and individual documents
-have separate keyboard-accessible tabs and cursor pagination. Cards show saved state,
+have separate keyboard-accessible links and cursor pagination. Cards show saved state,
 original filename, current size, localized modification time and the truthful initial
-processing state. Processing submission, downloads, deletion and workspace actions
-remain E03.4–E03.6 and later workspace tasks.
+processing state.
 
 Upload sends the original File bytes with the typed API metadata and CSRF headers.
 The 10 MiB and filename/title checks give early feedback; server validation and quota
@@ -26,7 +25,7 @@ remain literal data. The shared version badge is unchanged.
 
 Verification includes real raw File bytes, UTF-8 metadata, idempotent retries, quota
 failures, stale-response cancellation, cursor failure recovery/deduplication, keyboard
-tabs, draft preservation and busy coordination. Production browser tests upload both
+navigation, draft preservation and busy coordination. Production browser tests upload both
 kinds through the real HTTP gateway, retry an interrupted request, change language,
 reload and verify persisted source digests. The explicit synthetic browser account
 exists only in QA provisioning, never ordinary startup.
@@ -67,36 +66,34 @@ rounded display values only; quotas, meter values, API responses and accounting
 continue to use exact integer bytes. Decimal units avoid labeling binary quantities
 as MB or GB. Zero availability remains visibly zero.
 
-## Tactile Document Gallery shell (E09.22)
+## Light gallery and navigation (E09.22–24, E09.50)
 
-The user's redesign plan ([Redesign plan](REDESIGN_PLAN.md), recorded as P04) is now
-implemented for the authenticated application. Signed-in pages render a left rail in
-the locked ink color with the brand, section links (Мої документи, Шаблони, the open
-workspace when one exists, Профіль), the storage meter and sign-out; on narrow
-screens the rail becomes an off-canvas drawer opened from the menu bar and closed by
-Escape, the scrim, or a selection. The library page carries the gallery composition:
-a top bar with the title, a client-side search field, refresh and the prominent DOCX
-upload button; a sort control (newest, oldest, or by title) sits above a
-responsive grid of tactile document cards. Search filters the loaded cards by title
-or original filename and reports a localized empty result; sorting orders the visible
-cursor page client-side. The upload form keeps its file/title/kind fields and exact
-idempotent behavior behind the toolbar toggle; the quota section moved into the
-sidebar, and deletion-pending cards keep their retry control in the actions row.
+The [original design](REDESIGN_PLAN.md) established the gallery and sidebar.
+The current sidebar uses a white surface with blue active links and
+`aria-current`. Templates (`/documents`), My documents (`/documents?view=document`)
+and Trash (`/documents?view=trash`) are sections of one page. Refresh, Back,
+Forward and opening a section link in another tab retain its destination.
+The sidebar also links to the current workspace and profile, shows storage use
+and provides sign-out. Desktop collapse state is separate for the editor and
+the other pages. Over-limit and connection errors expose recovery information.
 
-E09.23 removes the in-page tab list after user feedback that the sidebar and the
-tabs duplicated the same switcher: the sidebar sections (Мої документи, Шаблони)
-are now the only gallery switcher, they mark the active gallery with
-`aria-current`, and the view bar keeps only the sort control. The upload form and
-all card actions are unchanged.
+At widths up to 768px the menu opens a drawer, moves focus inside and makes
+the page content inert. Close, Escape, the backdrop and following a link all
+dismiss it. Closing with Escape returns focus to the menu.
 
-The locked palette (#F7F8FA, #172033, #2563EB, #DCE6F7), interface fonts and the
-120–180ms motion band are semantic CSS custom properties in `base.css`. Manrope and
-Sora are self-hosted through pinned @fontsource-variable packages (no runtime CDN);
-Sora ships Latin only, so Ukrainian headings fall back to Manrope, which carries the
-full Cyrillic set. `prefers-reduced-motion` renders state changes immediately.
-Workspace, profile and login keep their layouts and inherit the global tokens; page
-metadata (description and social previews) lives in `index.html`. The shared version
-badge keeps its exact D022 styling.
+Search filters loaded items by title or original filename. Sorting by date or
+title applies to the loaded cursor pages. A grid/list switch changes layout
+without reloading resources. The active section supplies the upload default.
+Choosing a file fixes the draft destination until the user changes it or clears
+the selection. The native file input also accepts drops. Escape closes the panel
+without discarding a draft. Removing a selection resets the file and title.
+Success closes the panel and reveals the saved item's section. Pending deletion
+retains a labeled retry action.
+
+The light palette, font families and motion timings use CSS custom properties
+in `base.css`. Manrope and Sora are self-hosted through pinned @fontsource-variable
+packages. Ukrainian headings use Manrope for Cyrillic. Reduced motion preferences
+suppress transitions. The shared version badge keeps its exact D022 styling.
 
 ## Saved document previews (E09.26)
 

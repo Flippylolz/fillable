@@ -32,8 +32,16 @@ test("corpus fields synchronize, navigate and survive locale changes", async ({
   const email = page
     .locator(".document-canvas td p")
     .filter({ hasText: "{{ЕЛЕКТРОННА_ПОШТА}}" });
+  // Keep the cell clear of the viewport edge and wait for the real caret
+  // before extending the selection across its styled text runs.
+  await email.evaluate(cell => cell.scrollIntoView({ block: "center" }));
   await email.click();
+  await expect(editor).toBeFocused();
   await page.keyboard.press("Home", { delay: 30 });
+  await expect.poll(() => email.evaluate(cell => {
+    const selection = window.getSelection()!;
+    return selection.isCollapsed && cell.contains(selection.anchorNode) && selection.anchorOffset === 0;
+  })).toBe(true);
   await page.keyboard.press("Shift+End", { delay: 30 });
   await expect.poll(() => page.evaluate(() => window.getSelection()?.toString())).toBe(
     "{{ЕЛЕКТРОННА_ПОШТА}}",

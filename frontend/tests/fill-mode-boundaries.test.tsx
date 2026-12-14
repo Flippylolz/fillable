@@ -77,6 +77,7 @@ test("checkbox action reports editing access lost after selection",async()=>{
   (view.container.querySelector(".ProseMirror") as HTMLElement).focus();
   const range=document.createRange();range.selectNodeContents(paragraph);const selection=window.getSelection()!;selection.removeAllRanges();selection.addRange(range);
   await act(async()=>document.dispatchEvent(new Event("selectionchange")));
+  fireEvent.click(screen.getByRole("button", { name: "Dates and checkboxes" }));
   const button=screen.getByRole("button",{name:"Toggle checkbox"});expect(button).toBeEnabled();allowed=false;fireEvent.click(button);
   expect(screen.getByRole("alert")).toBeVisible();expect(paragraph.textContent).toBe("☐");
 });
