@@ -1,6 +1,9 @@
 // Development-only corpus harness; Vite's production entry excludes this file.
 import { createRoot } from "react-dom/client";
 import { I18nextProvider, useTranslation } from "react-i18next";
+import "@fontsource-variable/manrope/wght.css";
+import "@fontsource-variable/sora/wght.css";
+import "../src/base.css";
 import { i18n, setLanguage } from "../src/i18n";
 import { RoundtripProof } from "../src/editor/RoundtripProof";
 function Prototype() {

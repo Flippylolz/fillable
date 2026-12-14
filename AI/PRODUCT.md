@@ -23,7 +23,7 @@ The user defined these four pages as the MVP boundary and explicitly retained ve
 
 ### 1. Login
 
-- Email and password, submit/loading state, and clear invalid-credentials feedback.
+- The sign-in form supports password visibility, inline validation, a busy state and clear invalid-credentials feedback. Visitors can choose Ukrainian or English before signing in. The authenticated account language then takes precedence.
 - Successful login opens the library. An expired session opens inline sign-in recovery while preserving the mounted workspace; returning to the login page or switching accounts requires explicit resolution of unsaved work.
 - Protect library, profile, workspace, and file APIs behind authentication.
 - Sign in with a login name and password. New passwords require at least 10 characters.
@@ -31,10 +31,10 @@ The user defined these four pages as the MVP boundary and explicitly retained ve
 
 ### 2. Document library
 
-- One page with **Templates** and **Documents** galleries switched from the sidebar sections. Documents contains individual working copies and saved processed results.
-- Signed-in navigation uses a collapsible left sidebar (sections, storage meter, sign-out); on narrow screens it is a drawer.
-- A top-bar search field filters the loaded cards by title or filename, and a sort control orders the gallery by date or title.
-- An upload button accepts DOCX and lets the user choose a reusable template or a one-off document.
+- **Templates**, **My documents** and **Trash** share a light library page. Each section has a link that supports refresh and browser history.
+- Signed-in navigation uses a collapsible left sidebar with sections, storage and sign-out. On narrow screens it becomes a drawer. The workspace starts with compact navigation on desktop.
+- The toolbar filters loaded items by title or filename, sorts by date or title, and switches between a grid and a list.
+- Select or drop a DOCX and choose a reusable template or a one-off document. The current section supplies the default. Closing the upload panel preserves the draft. Removing the file clears the selection.
 - Show name, last updated time, processing/save state, and relevant actions. Include empty, loading, failure, and quota-exceeded states.
 - Template actions: **Edit template**, **Use template**, **Download**, and **Delete**.
 - Document actions: **Open**, **Download**, and **Delete**.
@@ -60,7 +60,7 @@ available width on narrow screens.
 - Template workspaces offer **Save to documents**: it prompts for the new document's name — defaulting to the template name plus the first filled field's value — saves unsaved template work first, and creates an independent document from the saved template revision with the library copy's guarantees.
 - A **Print** action saves unsaved work and opens the browser print dialog for the document content alone; when in-page printing is unavailable it suggests saving the file locally. Printing renders the browser's approximate flow, and PDF export stays deferred.
 - A two-mode view switch: **Document** mode shows the editor canvas and sidebar for selecting fields; **Fill** mode shows a filling form of the already-selected fields with compact inputs, text-formatting controls and a large live document preview. Modes share one draft, undo history and save path.
-- Keep settings within this page: rename, zoom, and field highlighting are the initial defaults. Do not add a separate settings page.
+- Keep rename, zoom, autosave and highlighting inside the workspace. The document initially fits the available width up to 100%. Ctrl+S or Command+S invokes the same action as the save button while focus is in the workspace.
 - Display detected fields in a sidebar with labels, inputs, and review state. Users can rename, dismiss, or manually add a missing field from a selection.
 - Sidebar edits update the document; direct edits to document fields update the sidebar.
 - Selecting a sidebar field navigates to its document location, and selecting a document field selects its sidebar entry.
