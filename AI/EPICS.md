@@ -3323,3 +3323,31 @@ now records that limitation and requires verified connection details before any
 target-specific update. Local documentation links, private-record exclusion and
 `git diff --check` pass. No application code changed; application coverage was not
 remeasured locally. Required PR CI and merge evidence remain pending.
+
+## E09.50 — Focused light interface across all four pages
+
+Status: in_review. Follow-up to E09.22–24 and E09.36–37 on the deployed
+four-page product. Keep the existing document model, storage, security, language
+persistence and version badge contracts. Acceptance requires a consistent light
+shell, a clear path through sign-in and upload, more legible gallery, profile and
+workspace actions, accessible keyboard and touch interactions, responsive layouts
+and bilingual feedback. Verify with synthetic data on desktop and mobile, both
+catalogs and the independent 100% line and branch gates.
+
+On 2026-12-14 the four pages adopted a light layout with responsive navigation.
+The public language selector preserves entered credentials. Library links
+support browser history, upload drafts retain their destination, and the same
+items can appear in a grid or a list. Profile responses stay next to the relevant
+form. The workspace opens with compact navigation, groups editing actions, fits
+the source page to the available width and supports Ctrl+S or Command+S.
+The document model, API, saved language preference and D022 badge are unchanged.
+
+Local Docker checks passed Ruff, mypy, ESLint, both catalog checks and the
+production build. All 594 backend tests passed with 4,595/4,595 lines and
+1,488/1,488 branches. All 457 frontend tests passed with 2,088/2,088 lines
+and 2,413/2,413 branches. The seven development browser tests passed.
+Synthetic browser checks covered widths from 320 to 1,440 pixels, both languages,
+keyboard focus, upload cancellation and browser history. The independent
+LibreOffice proof passed for unchanged, edited and multiline exports. Microsoft
+Word was not tested. See the task PR for the final production browser run,
+recovery results, required checks and merge evidence.

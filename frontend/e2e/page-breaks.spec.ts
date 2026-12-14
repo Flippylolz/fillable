@@ -18,6 +18,7 @@ test("the workspace shows where one page ends and the next begins", async ({ pag
   await openNavigation(page);
   await page.getByRole("link", { name: /Мої документи|My documents/ }).click();
   await openUploadPanel(page);
+  await expect(page.getByRole("combobox", { name: "Зберегти як" })).toHaveValue("document");
   await page.getByLabel("Файл DOCX", { exact: true }).setInputFiles({
     name: "Межі-сторінок.docx",
     mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -28,7 +29,7 @@ test("the workspace shows where one page ends and the next begins", async ({ pag
   const card = page.getByRole("article", { name: title, exact: true });
   await expect(card.getByText("Перевірку завершено", { exact: true })).toBeVisible({ timeout: 30000 });
   // Open the workspace directly by its URL; independent of library card controls.
-  const list = await (await page.request.get("/api/documents?kind=template")).json();
+  const list = await (await page.request.get("/api/documents?kind=document")).json();
   const saved = list.items.find((item: { title: string }) => item.title === title);
   let forcedId = "";
   await page.route(`**/api/documents/${saved.id}/content`, async route => {
@@ -41,6 +42,12 @@ test("the workspace shows where one page ends and the next begins", async ({ pag
   });
   await page.goto(`/editor/${saved.id}`);
   await expect(page.getByRole("textbox", { name: "Редагований документ", exact: true })).toBeVisible();
+  const canvas = page.locator(".document-workbench > .document-canvas");
+  await expect.poll(() => canvas.evaluate(host => {
+    const body = host.querySelector('section[data-part="word/document.xml"]')!;
+    const bounds = body.getBoundingClientRect();
+    return bounds.width > 0 && bounds.right <= host.getBoundingClientRect().right + 1;
+  })).toBe(true);
   const label = page.locator(".document-workbench > .document-canvas .document-page-break-label");
   await expect(label.first()).toBeVisible();
   const labels = await label.allTextContents();

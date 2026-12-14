@@ -1,6 +1,7 @@
 import { leaseResponse } from "./lease-response";
 import { StrictMode, useCallback, useState } from "react";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
+import { useFitWidth } from "../src/editor/SourceLayout";
 import { I18nextProvider } from "react-i18next";
 import { Workspace } from "../src/workspace/Workspace";
 import { WorkspaceSettings } from "../src/workspace/WorkspaceSettings";
@@ -201,4 +202,34 @@ test("autosave can be disabled and re-enabled from workspace settings",async()=>
   setup();await open();const option=screen.getByRole("checkbox",{name:"Autosave document"});
   fireEvent.click(option);expect(option).not.toBeChecked();expect(screen.getByText("Autosave is off. Use Save document to keep your changes.")).toBeVisible();
   fireEvent.click(option);expect(option).toBeChecked();
+});
+
+test("fit width adapts a retained page without enlarging it or changing a fixed zoom", () => {
+  const current = document.createElement("div");
+  const page = document.createElement("section");
+  page.dataset.part = "word/document.xml";
+  Object.defineProperty(page, "offsetWidth", { value: 800 });
+  let measure!: (entries: { contentRect: { width: number } }[]) => void;
+  const disconnect = vi.fn();
+  vi.stubGlobal("ResizeObserver", class {
+    constructor(callback: typeof measure) { measure = callback; }
+    observe() {}
+    disconnect = disconnect;
+  });
+  const host = { current };
+  const { rerender } = renderHook((enabled: boolean) => useFitWidth(host, enabled), { initialProps: true });
+  const fit = (width: number) => measure([{ contentRect: { width } }]);
+  const zoom = () => current.style.getPropertyValue("--document-zoom");
+  fit(320);
+  expect(zoom()).toBe("");
+  current.append(page);
+  fit(320);
+  expect(zoom()).toBe("0.4");
+  fit(0);
+  expect(zoom()).toBe("0.4");
+  fit(1200);
+  expect(zoom()).toBe("1");
+  rerender(false);
+  expect(disconnect).toHaveBeenCalledOnce();
+  expect(zoom()).toBe("");
 });

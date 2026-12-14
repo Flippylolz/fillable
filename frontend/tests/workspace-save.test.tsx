@@ -199,3 +199,18 @@ test("another page's active mutation defers autosave until it completes", async 
   await waitFor(() => expect(state.writes).toHaveBeenCalledTimes(1), { timeout: 4000 });
   await screen.findByText("All document changes saved.");
 }, 10000);
+
+test("Ctrl and Command S use the workspace save button and leave other shortcuts alone", async () => {
+  const { writes } = setup();
+  const editor = await ready();
+  expect(fireEvent.keyDown(editor, { key: "s", ctrlKey: true })).toBe(false);
+  expect(writes).not.toHaveBeenCalled();
+  change("New draft");
+  expect(fireEvent.keyDown(field(), { key: "s" })).toBe(true);
+  expect(fireEvent.keyDown(field(), { key: "s", ctrlKey: true, shiftKey: true })).toBe(true);
+  expect(fireEvent.keyDown(field(), { key: "s", metaKey: true, altKey: true })).toBe(true);
+  expect(fireEvent.keyDown(field(), { key: "a", metaKey: true })).toBe(true);
+  expect(fireEvent.keyDown(field(), { key: "s", metaKey: true })).toBe(false);
+  await screen.findByText("All document changes saved.");
+  expect(writes).toHaveBeenCalledOnce();
+});

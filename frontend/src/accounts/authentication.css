@@ -1,82 +1,109 @@
-.authentication {
-  margin-block: 1.5rem;
-}
-.authentication form {
+.sign-in {
   display: grid;
-  gap: 1rem;
-  max-width: 24rem;
+  min-height: 100vh;
+  min-height: 100dvh;
+  grid-template-rows: auto 1fr auto;
+  background: #f5f8fe;
 }
-/* The signed-out sign-in card sits centered below the header, in the gallery
-   card style (white surface, quiet line border, tactile shadow). */
-.authentication > form {
-  box-sizing: border-box;
-  width: 100%;
-  margin-inline: auto;
-  margin-block: 2.75rem 0;
-  padding: 1.8rem 1.6rem 2rem;
-  border: 1px solid var(--fillable-line);
-  border-radius: 0.9rem;
-  background: var(--fillable-surface);
-  box-shadow: 0 2px 12px #17203314;
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(1.1rem, 2.4vw, 2rem) clamp(1.15rem, 4vw, 4rem);
 }
-.authentication > form h2 {
-  margin: 0;
-  text-align: center;
-  font-family: var(--fillable-font-heading);
-  color: var(--fillable-ink);
-  font-size: 1.35rem;
-}
-/* Reserved feedback row: an alert appears inside the card without shifting it. */
-.authentication > form .login-feedback {
-  min-height: 1.45rem;
-  margin: -0.3rem 0 0;
-  color: var(--fillable-danger);
-  font-size: 0.95rem;
-}
-.authentication .field-issue {
-  margin: -0.55rem 0 0;
-  color: var(--fillable-danger);
-  font-size: 0.9rem;
-}
-.authentication label {
-  display: grid;
-  gap: 0.35rem;
+.app-brand { display: flex; align-items: center; gap: 0.65rem; text-decoration: none; border-radius: 0.35rem; }
+.app-brand h1 { margin: 0; font-size: 1.5rem; font-weight: 700; color: var(--fillable-ink); letter-spacing: -0.05em; }
+.login-language { display: flex; position: relative; align-items: center; color: #43516c; }
+.login-language .icon { position: absolute; pointer-events: none; }
+.login-language .icon:first-child { left: 0.75rem; width: 1.08rem; }
+.login-language .icon:last-child { right: 0.7rem; width: 1rem; }
+.login-language select {
+  appearance: none;
+  padding: 0.6rem 2.1rem 0.6rem 2.3rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  color: var(--fillable-ink);
+  border-color: var(--fillable-line);
+  box-shadow: var(--fillable-shadow);
 }
-.authentication input,
-.authentication select,
-.authentication button {
-  font: inherit;
-  padding: 0.55rem 0.7rem;
+.login-language select:hover { border-color: var(--fillable-line-strong); }
+.app-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding: 2rem 1rem;
+  font-size: 0.8rem;
+  color: var(--fillable-ink-soft);
 }
-.authentication input {
+.app-connection { margin: 0; display: flex; gap: 0.55rem; align-items: center; }
+.app-connection::before {
+  content: "";
+  width: 0.48rem;
+  height: 0.48rem;
+  flex: none;
+  background: currentColor;
+  border-radius: 50%;
+}
+.app-connection-ok::before { background: #20ae75; box-shadow: 0 0 0 4px #dff4eb; }
+.app-connection-error { color: var(--fillable-danger); }
+.sign-in .authentication, .reauthentication {
+  place-self: center;
   box-sizing: border-box;
+  width: min(27.5rem, 100% - 2rem);
+  margin: 1rem auto 2rem;
+  padding: 2rem 2.5rem 2.5rem;
+  border: 1px solid #e1e7f2;
+  border-radius: 1.4rem;
+  background: white;
+  box-shadow: 0 12px 40px #223a700b, 0 3px 8px #223a7006;
+}
+.authentication > form, .reauthentication form { display: grid; gap: 1.25rem; }
+.login-heading { text-align: center; margin-bottom: 0.5rem; }
+.login-heading::before {
+  content: "";
+  display: block;
+  margin: 0 auto 1.25rem;
+  width: 14rem;
+  max-width: 100%;
+  aspect-ratio: 264/144;
+  background: url('./folder.svg') no-repeat center / contain;
+}
+.login-heading h2 { margin: 0; font-size: 1.8rem; font-weight: 750; line-height: 1.25; }
+.login-feedback { margin: 0.45rem 0 0; font-size: 0.94rem; font-weight: 500; }
+.login-feedback:not([role]) { color: var(--fillable-ink-soft); }
+.login-field, .reauthentication label { display: grid; gap: 0.45rem; font-size: 0.9rem; font-weight: 650; }
+.login-control { display: flex; position: relative; align-items: center; min-width: 0; }
+.login-control > .icon { position: absolute; left: 0.95rem; color: #77859b; pointer-events: none; }
+.login-control:focus-within > .icon { color: var(--fillable-accent); }
+.login-control input {
   width: 100%;
-  min-width: 0;
-  border: 1px solid var(--fillable-line-strong);
-  border-radius: 0.5rem;
-  background: var(--fillable-surface);
-  color: var(--fillable-ink);
-  font-weight: 400;
-  transition: border-color var(--fillable-motion-quick) ease, box-shadow var(--fillable-motion-quick) ease;
+  height: 3rem;
+  font-size: 1rem;
+  font-weight: 450;
+  padding-inline-start: 2.8rem;
+  border-radius: 0.65rem;
 }
-.authentication input:focus {
-  border-color: var(--fillable-accent);
-  outline: none;
-  box-shadow: 0 0 0 3px var(--fillable-accent-soft);
-}
-.authentication button {
-  cursor: pointer;
-}
-.authentication button:disabled {
-  cursor: wait;
-}
-.authentication [role="alert"] {
-  max-width: 32rem;
-  color: var(--fillable-danger);
-}
-
-.reauthentication { max-width: 34rem; padding: 1rem; border: 1px solid var(--fillable-line-strong); border-radius: 0.75rem; background: var(--fillable-surface); }
-.reauthentication h2 { font-size: 1.2rem; font-weight: 500; }
+.login-control input::placeholder { font-size: 0.92rem; }
+.login-control input:not(:last-child) { padding-inline-end: 3rem; }
+.login-control button { position: absolute; right: 0.25rem; }
+.authentication > form .primary { margin-top: 0.5rem; font-size: 1rem; min-height: 3.1rem; font-weight: 700; }
+.authentication .field-issue { margin: 0; color: var(--fillable-danger); font-size: 0.85rem; }
+.reauthentication { margin-block: 4rem; }
+.reauthentication h2 { margin: 0; font-size: 1.35rem; }
 .reauthentication > button { margin-top: 1rem; }
+.reauthentication input { font-size: 1rem; font-weight: 450; }
+.authentication > [role="alert"] { padding-inline: 1rem; }
+@media (max-width: 34rem), (max-height: 720px) {
+  .sign-in .authentication, .reauthentication { padding: 1.5rem; margin-block: 0.75rem; }
+  .app-header { padding-block: 1rem; }
+  .app-brand h1 { font-size: 1.3rem; }
+  .login-heading::before { width: 11rem; margin-bottom: 0.85rem; }
+  .login-heading h2 { font-size: 1.55rem; }
+  .login-heading { margin-bottom: 0.1rem; }
+  .login-feedback { font-size: 0.875rem; }
+  .app-footer { padding-block: 2rem 1.25rem; }
+}
+@media (max-height: 560px) {
+  .login-heading::before { display: none; }
+}

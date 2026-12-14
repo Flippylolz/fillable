@@ -45,11 +45,11 @@ describe("fill mode layout", () => {
     fireEvent.change(within(clients[0]).getByRole("textbox"), { target: { value: "Єва Ільїна" } });
     await waitFor(() => expect(changed).toHaveBeenCalled());
     await waitFor(() => expect(within(clients[1]).getByRole("textbox")).toHaveValue("Єва Ільїна"));
-    const undo = fillForm().getByText("Undo", { exact: true });
+    const undo = fillForm().getByRole("button", { name: "Undo" });
     expect(undo).toBeEnabled();
     fireEvent.click(undo);
     await waitFor(() => expect(firstValue()).toHaveValue(initial));
-    expect(fillForm().getByText("Redo", { exact: true })).toBeEnabled();
+    expect(fillForm().getByRole("button", { name: "Redo" })).toBeEnabled();
   });
 
   test("fill mode replaces the tools and sidebar with the form while the canvas stays mounted", () => {
@@ -104,7 +104,7 @@ describe("fill mode layout", () => {
   test("read-only fill mode disables the entries and undo", () => {
     editorSetup("fill", true);
     for (const entry of entries()) expect(within(entry).getByRole("textbox")).toHaveAttribute("readonly");
-    expect(fillForm().getByText("Undo", { exact: true })).toBeDisabled();
+    expect(fillForm().getByRole("button", { name: "Undo" })).toBeDisabled();
     expect(within(entries()[0]).getByRole("button", { name: "Remove field: ПІБ клієнта" })).toBeDisabled();
   });
 

@@ -132,10 +132,23 @@ final candidate. This is not a claim of testing every physical keyboard/OS input
 ## Workspace settings and display titles
 
 E05.6a adds a back-to-library action and a collapsible settings panel inside the workspace.
-Zoom (50–200%) and field highlighting are view preferences; they do not alter the working
+Zoom and field highlighting are view preferences. They do not alter the working
 model, source formatting, review metadata or saved bytes. Settings and the mounted editor
 survive profile/language/back navigation. The sidebar keeps its normal size while the
 canvas scrolls within the available width. Unsupported content retains its warning color.
+
+E09.50 defaults to fitting the source page to the available canvas width, capped at
+100%. The editor and historical preview measure the retained page in unscaled CSS
+pixels and respond to resizes, including navigation collapse. Selecting a fixed
+50–200% zoom in workspace settings overrides this behavior for the live editor.
+Print and Fill previews retain their own sizing.
+
+The desktop workspace starts with a compact navigation rail. The document toolbar
+groups undo, formatting and field creation. The dates and checkboxes disclosure
+contains both actions and their instructions. Ctrl+S or Command+S inside the
+workspace activates the existing manual save control and respects all disabled
+states. During history review, the toolbar prioritizes returning to the editor
+and keeps relevant access errors and recovery actions visible.
 
 `PATCH /api/documents/{identity}/title` requires the current owner session and CSRF token.
 It checks the opened revision and expected previous title under a resource lock, then
