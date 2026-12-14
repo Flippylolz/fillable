@@ -177,6 +177,7 @@ test("one date fills outlined digit positions, undoes together, saves and reopen
   await selectDate();
   await page.keyboard.insertText("0 │ 1 │ 0 │ 1 │ 2 │ 0 │ 0 │ 0");
   await selectDate();
+  await page.getByRole("button", { name: "Дати й прапорці" }).click();
   await page.getByLabel("Дата в клітинках",{exact:true}).fill("2024-02-29");
   await page.getByRole("button",{name:"Заповнити вибрані клітинки дати",exact:true}).click();
   await expect(paragraph).toHaveText("2 │ 9 │ 0 │ 2 │ 2 │ 0 │ 2 │ 4");

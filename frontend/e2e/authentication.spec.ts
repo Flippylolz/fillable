@@ -16,6 +16,14 @@ test("local login rotates a cookie, restores language across refresh, and logout
     .getByLabel("Логін", { exact: true })
     .fill(" BROWSER-USER ");
   await page.getByLabel("Пароль", { exact: true }).fill("incorrect");
+  await page.getByRole("combobox").selectOption("en");
+  const password = page.getByLabel("Password", { exact: true });
+  await expect(password).toHaveValue("incorrect");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(password).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Hide password" }).click();
+  await expect(password).toHaveAttribute("type", "password");
+  await page.getByRole("combobox").selectOption("uk");
   await page.getByRole("button", { name: "Увійти", exact: true }).click();
   await expect(page.getByRole("alert")).toHaveText(
     "Неправильний логін або пароль.",

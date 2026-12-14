@@ -61,6 +61,8 @@ test.each(["operation_aborted", "operation_conflict", "rate_limited"])("ambiguou
   expect(await screen.findByText("«Канонічна назва» збережено.")).toBeVisible();
   expect(await screen.findByRole("article", { name: "Канонічна назва" })).toBeVisible();
   expect(onTabChange).toHaveBeenCalledWith("document");
+  fireEvent.click(screen.getByRole("button", { name: "Закрити повідомлення" }));
+  expect(screen.queryByText("«Канонічна назва» збережено.")).toBeNull();
   expect(screen.getByLabelText("Назва документа")).toHaveValue("");
   expect(screen.getByLabelText("Файл DOCX")).toHaveValue("");
   expect(onSaved).toHaveBeenCalledTimes(1);
@@ -355,4 +357,47 @@ test("completing pending gallery deletion refreshes saved resource usage",async(
   HTMLDialogElement.prototype.close = function() { this.open = false; };
   try { show();fireEvent.click(await screen.findByRole("button",{name:"Повторити очищення"}));await waitFor(()=>expect(onSaved).toHaveBeenCalledOnce()); }
   finally { delete (HTMLDialogElement.prototype as Partial<HTMLDialogElement>).close; }
+});
+
+test("layout changes keep a search, clearing restores focus and the loaded items", async () => {
+  vi.stubGlobal("fetch", vi.fn(async (request: Request) =>
+    new URL(request.url).pathname === "/api/documents" ? Response.json({ items: [item] }) : defaults(request)));
+  show();
+  await screen.findByRole("article");
+  const search = screen.getByRole("searchbox");
+  fireEvent.change(search, { target: { value: "absent" } });
+  const list = screen.getByRole("button", { name: "Список" });
+  fireEvent.click(list);
+  expect(list).toHaveAttribute("aria-pressed", "true");
+  expect(screen.queryByRole("article")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Очистити пошук" }));
+  expect(search).toHaveFocus();
+  const card = await screen.findByRole("article");
+  fireEvent.click(screen.getByRole("button", { name: "Сітка" }));
+  expect(list).toHaveAttribute("aria-pressed", "false");
+  expect(screen.getByRole("article")).toBe(card);
+});
+
+test("upload targets the current gallery, Escape preserves a draft, remove releases it", async () => {
+  vi.stubGlobal("fetch", vi.fn(async (request: Request) => defaults(request)));
+  render(<SessionPages session={{ ...session, user: { ...session.user, role: "user", ui_language: "uk" } }} accept={vi.fn()} authBusy={false}
+    setAuthBusy={vi.fn()} logout={vi.fn()} connection="ok" onRetry={vi.fn()} />);
+  fireEvent.click(screen.getByRole("link", { name: "Мої документи" }));
+  await screen.findByText(/Документів ще немає/);
+  openUpload();
+  const picker = screen.getByLabelText("Файл DOCX");
+  expect(picker).toHaveFocus();
+  expect(screen.getByLabelText("Зберегти як")).toHaveValue("document");
+  choose(file());
+  fireEvent.keyDown(picker, { key: "Tab" });
+  expect(screen.getByLabelText("Назва документа")).toBeVisible();
+  fireEvent.keyDown(picker, { key: "Escape" });
+  expect(screen.getByRole("button", { name: "Завантажити DOCX" })).toHaveFocus();
+  openUpload();
+  expect(screen.getByLabelText("Назва документа")).toHaveValue("Заява Ґанни");
+  fireEvent.click(screen.getByRole("button", { name: "Прибрати файл" }));
+  expect(picker).toHaveFocus();
+  expect(screen.getByLabelText("Назва документа")).toHaveValue("");
+  fireEvent.click(screen.getByRole("button", { name: "Згорнути завантаження" }));
+  expect(picker).not.toBeVisible();
 });

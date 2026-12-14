@@ -260,3 +260,28 @@ test("malformed login text is rejected before a request", async () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
   }
 });
+
+test("sign-in focuses the first issue and remasks revealed passwords on submission", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(Response.json(anonymous))
+    .mockResolvedValueOnce(failure("invalid_credentials")));
+  show();
+  const submit = await screen.findByRole("button", { name: "Увійти" });
+  fireEvent.click(submit);
+  expect(screen.getByLabelText("Логін")).toHaveFocus();
+  await credentials();
+  const password = screen.getByLabelText("Пароль");
+  fireEvent.click(screen.getByRole("button", { name: "Показати пароль" }));
+  expect(password).toHaveAttribute("type", "text");
+  fireEvent.click(screen.getByRole("button", { name: "Приховати пароль" }));
+  expect(password).toHaveAttribute("type", "password");
+  fireEvent.click(screen.getByRole("button", { name: "Показати пароль" }));
+  fireEvent.click(submit);
+  await screen.findByRole("alert");
+  expect(password).toHaveAttribute("type", "password");
+  await act(() => setLanguage("en"));
+  expect(screen.getByRole("alert")).toHaveTextContent(i18n.t("errors.invalid_credentials"));
+  fireEvent.change(password, { target: { value: "" } });
+  expect(screen.queryByRole("alert")).toBeNull();
+  fireEvent.click(submit);
+  expect(password).toHaveFocus();
+});

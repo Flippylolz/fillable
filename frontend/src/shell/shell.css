@@ -1,74 +1,146 @@
-/* Gallery application shell: fixed left rail on desktop, off-canvas drawer on
-   narrow screens. Uses only the semantic tokens from base.css. */
-.app-shell { display: flex; align-items: stretch; min-height: 100vh; }
-/* The session wrapper must not add the sign-in page's vertical margins
-   around the full-viewport shell. */
-.authentication:has(.app-shell) { margin-block: 0; }
-.app-content { flex: 1; min-width: 0; padding: 1.5rem 2rem 3rem; }
-
+.app-shell { display: flex; min-height: 100vh; min-height: 100dvh; }
+.app-content { flex: 1; min-width: 0; padding: 2.5rem clamp(1.25rem, 3.5vw, 4rem) 5rem; }
+.app-content:has(> div:not([hidden]) > .workspace) { padding: 0 1.5rem 4rem; }
 .app-sidebar {
-  display: flex; flex-direction: column; gap: 1.1rem;
-  width: 15.5rem; flex-shrink: 0; position: sticky; top: 0; height: 100vh; overflow-y: auto;
-  box-sizing: border-box; padding: 1.1rem 0.9rem;
-  background: var(--fillable-ink); color: var(--fillable-canvas);
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  width: 15.75rem;
+  flex: none;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  padding: 1.75rem 1rem 1rem;
+  background: var(--fillable-surface);
+  border-right: 1px solid var(--fillable-line);
 }
-
-.shell-brand { display: flex; align-items: center; gap: 0.65rem; text-decoration: none; color: inherit; border-radius: 0.5rem; padding: 0.35rem; transition: background-color var(--fillable-motion-quick) ease; }
-.shell-brand:hover { background: #ffffff14; }
-.shell-brand-name { margin: 0; font-size: 1.25rem; font-weight: 600; color: #fff; }
-.shell-brand-sub { display: block; font-size: 0.62rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #ffffffa8; }
-
-.shell-nav { display: flex; flex-direction: column; gap: 0.2rem; }
+.shell-heading, .shell-brand, .shell-brand-compact, .shell-account, .shell-storage-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.shell-heading { justify-content: space-between; padding-inline-start: 0.45rem; }
+.shell-brand, .shell-brand-compact {
+  text-decoration: none;
+  border-radius: 0.5rem;
+  color: inherit;
+  font-family: var(--fillable-font-heading);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+.shell-brand-name { margin: 0; font-size: 1.4rem; letter-spacing: inherit; }
+.shell-section {
+  margin: 0 0 0.45rem 0.9rem;
+  color: #647189;
+  font-size: 0.69rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.shell-nav { display: flex; flex-direction: column; gap: 0.3rem; }
 .shell-nav a {
-  display: block; padding: 0.5rem 0.7rem; border-radius: 0.5rem;
-  color: #ffffffcc; text-decoration: none; font-size: 0.9rem; font-weight: 600;
-  transition: background-color var(--fillable-motion-quick) ease, color var(--fillable-motion-quick) ease;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.73rem 0.92rem;
+  border-radius: 0.65rem;
+  color: #48566c;
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 620;
+  transition: background-color var(--fillable-motion-quick), color var(--fillable-motion-quick);
 }
-.shell-nav a:hover:not([aria-disabled="true"]) { background: #ffffff14; color: #fff; }
-.shell-nav a[aria-current="page"] { background: var(--fillable-accent); color: #fff; }
-.shell-nav a[aria-disabled="true"] { opacity: 0.55; cursor: wait; }
-.shell-nav a:focus-visible { outline-offset: -3px; }
-
+.shell-nav a:last-child { margin-top: 1.1rem; position: relative; }
+.shell-nav a:last-child::before { content: ""; position: absolute; inset: -0.7rem 0.5rem auto; border-top: 1px solid var(--fillable-line); }
+.shell-nav a:hover:not([aria-disabled="true"], [aria-current]) { background: var(--fillable-canvas); color: var(--fillable-ink); }
+.shell-nav a[aria-current="page"] { color: #1f56d7; background: var(--fillable-tint); font-weight: 750; }
+.shell-nav a[aria-disabled=true] { opacity: 0.55; cursor: wait; }
 .shell-storage {
-  margin-top: auto; display: grid; gap: 0.3rem;
-  padding: 0.75rem; border: 1px solid #ffffff24; border-radius: 0.6rem;
-  font-size: 0.72rem; color: #ffffffc9;
+  margin-top: auto;
+  display: grid;
+  gap: 0.45rem;
+  padding: 0 0.55rem;
+  font-size: 0.76rem;
+  color: var(--fillable-ink-soft);
 }
-.shell-storage-title { margin: 0; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #ffffff91; }
-.shell-storage p { margin: 0; }
-.shell-storage meter { display: block; width: 100%; height: 0.5rem; accent-color: var(--fillable-accent); }
-
-.shell-footer { display: grid; gap: 0.5rem; font-size: 0.75rem; color: #ffffffc9; }
-.shell-footer .shell-session { margin: 0; }
-.shell-footer button { width: 100%; background: transparent; color: #ffffffcc; border-color: #ffffff3d; }
-.shell-footer button:hover:not(:disabled) { background: #ffffff14; border-color: #ffffff80; color: #fff; }
-.shell-connection { margin: 0; font-size: 0.68rem; color: #ffffff91; }
-.shell-connection-error { color: #ffb4ab; }
-
-/* Narrow screens: the rail leaves the flow and slides in over a scrim. */
-.shell-mobilebar { display: none; }
-.shell-scrim { display: none; }
-@media (max-width: 48rem) {
-  /* The menu bar stacks above the content; the rail leaves the row flow. */
+.shell-storage-title { color: var(--fillable-ink); font-size: 0.88rem; font-weight: 650; }
+.app-sidebar p:not(.shell-section) { margin: 0; }
+.shell-storage meter { width: 100%; height: 0.8rem; }
+.shell-storage meter::-webkit-meter-bar { background: #e8ecf4; border: 0; }
+.shell-storage meter::-webkit-meter-optimum-value { background: var(--fillable-accent); }
+.shell-footer {
+  display: grid;
+  gap: 0.95rem;
+  color: var(--fillable-ink-soft);
+  border-top: 1px solid var(--fillable-line);
+  padding-top: 1.1rem;
+  font-size: 0.77rem;
+}
+.shell-account { padding-left: 0.3rem; }
+.shell-avatar {
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  flex: none;
+  border-radius: 50%;
+  font-size: 1rem;
+  font-weight: 700;
+  background: var(--fillable-accent-soft);
+  color: #244eb0;
+  text-transform: uppercase;
+}
+.shell-session { flex: 1; font-weight: 600; color: #3a4760; }
+.shell-footer .app-connection { padding-left: 0.55rem; font-size: 0.69rem; }
+.shell-mobilebar, .shell-scrim, button.shell-close { display: none; }
+@media (min-width: 769px) {
+  .app-sidebar[data-compact=true] {
+    width: 4.75rem;
+    padding-inline: 0.75rem;
+    gap: 1rem;
+  }
+  .app-sidebar[data-compact=true] :is(.shell-brand-name, .shell-section, .shell-nav span, .shell-storage, .shell-session, .app-connection) { display: none; }
+  .app-sidebar[data-compact=true] :is(.shell-heading, .shell-account) { flex-direction: column; padding: 0; }
+  .app-sidebar[data-compact=true] .shell-nav a { justify-content: center; padding-inline: 0; }
+  .app-sidebar[data-compact=true] .shell-footer { margin-top: auto; }
+}
+@media (max-width: 768px) {
+  html:has(.app-sidebar-open) { overflow: hidden; }
   .app-shell { flex-direction: column; }
   .shell-mobilebar {
-    display: flex; align-items: center; gap: 0.7rem; position: sticky; top: 0; z-index: 30;
-    padding: 0.55rem 0.9rem; background: var(--fillable-ink); color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    padding: 0.58rem 0.85rem;
+    background: var(--fillable-surface);
+    border-bottom: 1px solid var(--fillable-line);
   }
-  .shell-menu { display: inline-flex; flex-direction: column; justify-content: center; gap: 0.22rem; width: 2.4rem; height: 2.4rem; padding: 0.5rem 0.55rem; border-radius: 0.5rem; background: transparent; border-color: #ffffff3d; color: #fff; }
-  .shell-menu:hover:not(:disabled) { background: #ffffff14; }
-  .shell-menu i { display: block; height: 2px; background: currentColor; border-radius: 1px; }
-  .shell-brand-compact { display: flex; align-items: center; gap: 0.5rem; color: #fff; text-decoration: none; font-family: var(--fillable-font-heading); font-weight: 600; }
-  .app-content { padding: 1rem 1rem 2.5rem; }
+  .shell-brand-compact { font-size: 1.13rem; }
+  .shell-brand-compact .app-document-icon { width: 1.75rem; height: 1.75rem; }
+  .app-content { padding: 1.5rem 1rem 5rem; }
+  .app-content:has(> div:not([hidden]) > .workspace) { padding-inline: 0.85rem; }
   .app-sidebar {
-    position: fixed; z-index: 40; top: 0; left: 0; height: 100dvh; height: 100vh;
-    transform: translateX(-100%); visibility: hidden;
-    transition: transform var(--fillable-motion-base) ease, visibility 0s linear var(--fillable-motion-base);
-    box-shadow: 0 0 3rem #17203380;
+    position: fixed;
+    z-index: 40;
+    top: 0;
+    left: 0;
+    width: min(18rem, 90vw);
+    padding-top: 1rem;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform var(--fillable-motion-base), visibility 0s linear var(--fillable-motion-base);
+    box-shadow: 0 0 3rem #17203333;
   }
-  .app-sidebar-open { transform: translateX(0); visibility: visible; transition: transform var(--fillable-motion-base) ease; }
-  .shell-scrim { display: block; position: fixed; z-index: 35; inset: 0; background: #17203399; }
-  /* The author rule above beats the hidden attribute's UA style, so the
-     closed scrim is hidden again explicitly. */
-  .shell-scrim[hidden] { display: none; }
+  .app-sidebar-open { transform: translateX(0); visibility: visible; transition: transform var(--fillable-motion-base); }
+  .shell-scrim:not([hidden]) { display: block; position: fixed; z-index: 35; inset: 0; background: #15234159; }
+  button.shell-close { display: inline-flex; }
+  button.shell-collapse { display: none; }
+  .app-content :focus-visible { scroll-margin-block: 5rem; }
 }
