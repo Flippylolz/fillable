@@ -1,3 +1,4 @@
+import { Icon } from "../Icon";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, apiErrorMessage } from "../api";
@@ -35,7 +36,7 @@ export function DownloadSaved({ item, disabled }: { item: Resource; disabled: bo
     }
   }
   return <div className="library-download">
-    <button type="button" disabled={busy || disabled} onClick={() => void download()}>{t(busy ? "library.downloading" : "library.downloadSaved")}</button>
+    <button type="button" disabled={busy || disabled} onClick={() => void download()} title={t(busy ? "library.downloading" : "library.downloadSaved")}><Icon name="download" /><span>{t(busy ? "library.downloading" : "library.downloadSaved")}</span></button>
     {error && <p role="alert">{apiErrorMessage(error)}</p>}
   </div>;
 }

@@ -78,6 +78,17 @@ test('times out an unresponsive request with a recoverable error', async () => {
   } finally { vi.useRealTimers(); }
 });
 
+test('the public language selector changes the page language and server feedback', async () => {
+  vi.stubGlobal('fetch', vi.fn(healthy));
+  mount();
+  const languages = screen.getByRole('combobox', { name: 'Мова інтерфейсу' });
+  expect(languages).toHaveValue('uk');
+  fireEvent.change(languages, { target: { value: 'en' } });
+  expect(await screen.findByText('Connected to the server')).toBeVisible();
+  expect(document.documentElement.lang).toBe('en');
+  expect(languages).toHaveValue('en');
+});
+
 test('real entry point mounts the application', async () => {
   vi.stubGlobal('fetch', vi.fn(healthy));
   document.body.innerHTML = '<div id="root"></div>';

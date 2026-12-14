@@ -2,6 +2,18 @@
 
 Status: user-supplied planning document, recorded verbatim on 2026-09-12 as planning task P04. It describes a gallery-style interface direction ("Tactile Document Gallery") with a design-prototype preview. Recording it accepts no implementation scope: this repository's library, workspace, editor, and localization are already implemented and verified, while the plan's scope note ("only a blank front-end template") describes the prototype project it was written for. Implementation was subsequently delivered in E09.22–E09.24 (PRs #135–#137), including sidebar-only gallery switching. The proposal below remains verbatim historical input; [Product](PRODUCT.md) and [Library](LIBRARY.md) describe the implemented behavior under D021.
 
+## Current interface (E09.50)
+
+The light interface keeps the gallery palette and typefaces. White navigation
+and a compact workspace rail give the primary content more room. Sign-in offers
+language and password visibility controls. The library separates section links
+from layout controls and keeps upload in a dismissible panel. Profile feedback
+appears with its form. The workspace groups the frequent editing tools above a
+width-fitted document and exposes specialized tools on demand.
+
+See [Product](PRODUCT.md), [Library](LIBRARY.md), [Workspace](WORKSPACE.md) and
+[Localization](I18N.md) for the current behavior. The original proposal follows.
+
 ## Goal
 
 Build the selected Tactile Document Gallery as the new Fillable interface, using the real Ukrainian document-library workflow from the existing site.
