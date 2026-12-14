@@ -111,7 +111,20 @@ test("language saves preserve drafts and restore the account preference across b
     await expect(page.getByText("Мову інтерфейсу збережено.", { exact: true })).toBeVisible();
     // The peer still renders its old English preference until authenticated reload.
     await expect(other.locator("html")).toHaveAttribute("lang", "en");
-    await other.reload();
+    // Keep session restoration pending long enough to inspect the public UI.
+    // The guest picker must never be shown on a returning user's profile.
+    let resumeSession!: () => void;
+    const pending = new Promise<void>(resolve => { resumeSession = resolve; });
+    await other.route("**/api/auth/session", async route => {
+      await pending;
+      await route.continue();
+    }, { times: 1 });
+    try {
+      await other.reload({ waitUntil: "domcontentloaded" });
+      await expect(other.getByText("Завантаження облікового запису…", { exact: true })).toBeVisible();
+      await expect(other.getByRole("combobox")).toHaveCount(0);
+    } finally { resumeSession(); }
     await expect(other.getByRole("combobox", { name: "Мова інтерфейсу" })).toHaveValue("uk");
+    await expect(other.getByRole("combobox")).toHaveCount(1);
   } finally { await peer.close(); }
 });

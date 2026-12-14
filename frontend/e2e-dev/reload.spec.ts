@@ -11,7 +11,7 @@ test("source reload reaches the open browser and API", async ({
   page,
   request,
 }) => {
-  const frontend = "/workspace/frontend/App.tsx";
+  const frontend = "/workspace/frontend/accounts/Authentication.tsx";
   const backend = "/workspace/backend/main.py";
   const originalFrontend = await readFile(frontend, "utf8");
   const originalBackend = await readFile(backend, "utf8");

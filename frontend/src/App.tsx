@@ -9,8 +9,6 @@ export function App() {
   const { t, i18n } = useTranslation();
   const [status, setStatus] = useState<'loading' | 'ok' | 'error'>('loading');
   const [attempt, setAttempt] = useState(0);
-  // The signed-in application replaces the public header with the gallery shell.
-  const [signedIn, setSignedIn] = useState(false);
 
   useEffect(() => {
     document.documentElement.lang = i18n.language;
@@ -34,27 +32,28 @@ export function App() {
     return () => { active = false; controller.abort(); clearTimeout(timeout); };
   }, [attempt]);
 
-  return <main className={signedIn ? 'app-main-shell' : 'sign-in'}>
-    {!signedIn && <header className="app-header">
+  return <Authentication
+    publicHeader={anonymous => <header className="app-header">
       <a className="app-brand" href="/documents" aria-label={t('navigation.home')}><span className="app-document-icon" aria-hidden="true" /><h1>{t('app.title')}</h1></a>
-      <label className="login-language">
+      {anonymous && <label className="login-language">
         <Icon name="globe" />
         <select aria-label={t('profile.language')} value={i18n.language} onChange={event => void setLanguage(event.target.value)}>
           <option value="uk">{t('language.uk')}</option>
           <option value="en">{t('language.en')}</option>
         </select>
         <Icon name="down" />
-      </label>
+      </label>}
     </header>}
-    <Authentication onPresenceChange={setSignedIn}>{(session, actions) => session.user && <SessionPages key={session.user.id}
+    publicFooter={<footer className="app-footer">
+      <p className={`app-connection app-connection-${status}`} role="status">{t(`health.${status}`)}</p>
+      {status === 'error' && <button onClick={() => setAttempt(value => value + 1)}>{t('health.retry')}</button>}
+    </footer>}
+  >
+    {(session, actions) => session.user && <SessionPages key={session.user.id}
       session={session} accept={actions.accept}
       setAuthBusy={actions.setBusy} authBusy={actions.busy} authPaused={actions.paused}
       setLeaveGuard={actions.setLeaveGuard} logout={actions.logout}
       connection={status} onRetry={() => setAttempt(value => value + 1)}
-    />}</Authentication>
-    {!signedIn && <footer className="app-footer">
-      <p className={`app-connection app-connection-${status}`} role="status">{t(`health.${status}`)}</p>
-      {status === 'error' && <button onClick={() => setAttempt(value => value + 1)}>{t('health.retry')}</button>}
-    </footer>}
-  </main>;
+    />}
+  </Authentication>;
 }

@@ -1,10 +1,14 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
+import type { ReactNode } from 'react';
 import { App } from '../src/App';
 import { i18n, setLanguage, formatBytes, formatDate, formatNumber } from '../src/i18n';
 
 // Connection/locale unit tests isolate auth; its real flows have separate tests and browser coverage.
-vi.mock('../src/accounts/Authentication', () => ({ Authentication: () => null }));
+vi.mock('../src/accounts/Authentication', () => ({
+  Authentication: ({ publicHeader, publicFooter }: { publicHeader: (anonymous: boolean) => ReactNode; publicFooter: ReactNode }) =>
+    <>{publicHeader(true)}{publicFooter}</>,
+}));
 
 beforeEach(async () => { await setLanguage('uk'); });
 function mount() { return render(<I18nextProvider i18n={i18n}><App /></I18nextProvider>); }
