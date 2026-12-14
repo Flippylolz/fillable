@@ -3326,7 +3326,9 @@ remeasured locally. Required PR CI and merge evidence remain pending.
 
 ## E09.50 — Focused light interface across all four pages
 
-Status: in_review. Follow-up to E09.22–24 and E09.36–37 on the deployed
+Status: done. [PR #210](https://github.com/Flippylolz/fillable/pull/210) merged
+as `e7af777389b8b21b345ed6e5d177f6041169e49e` with all required PR checks
+passing. Follow-up to E09.22–24 and E09.36–37 on the deployed
 four-page product. Keep the existing document model, storage, security, language
 persistence and version badge contracts. Acceptance requires a consistent light
 shell, a clear path through sign-in and upload, more legible gallery, profile and
@@ -3370,3 +3372,25 @@ test checks the caret in the target cell before extending the selection and
 the Create field button preserves focus on mouse down. With that behavior the
 complete selection, creation, undo, language change, export and reopen journey
 passed 30 consecutive runs. The exact selected-text assertions remain in place.
+
+## E09.51 — Keep sign-in and profile controls separate on reload
+
+Status: in_review. Follow-up to E09.50. Post-merge CI caught two language
+selectors during profile restoration. The release gate blocked that revision.
+Render public and signed-in controls from the same session state. The public
+language picker must wait for an anonymous session, and a restored profile
+must expose only its own picker. Retain the cross-browser preference check,
+all credential and draft handling, and both 100% coverage gates.
+
+On 2026-12-14 the session owner began rendering the public header and footer
+in the same commit as the account controls. A delayed session test checks each
+React render for public controls during profile restoration. The browser test
+holds the second browser's session request open before verifying that the
+account language is restored. The live reload test now targets the component
+that renders the main element.
+
+All 458 frontend tests passed locally with 2,089/2,089 lines and 2,415/2,415
+branches. Lint, type checks, both catalogs and the production build passed.
+Backend sources are unchanged from E09.50, which measured 4,595/4,595 lines
+and 1,488/1,488 branches. See the follow-up PR for final browser, CI and merge
+evidence.

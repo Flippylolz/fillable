@@ -12,7 +12,8 @@ export type Session = components["schemas"]["SessionInfo"];
 
 export function Authentication({
   children,
-  onPresenceChange,
+  publicHeader,
+  publicFooter,
 }: {
   children: (session: Session, actions: {
     accept: (session: Session) => void;
@@ -22,7 +23,8 @@ export function Authentication({
     setLeaveGuard: (guard: () => boolean) => void;
     logout: () => void;
   }) => ReactNode;
-  onPresenceChange?: (present: boolean) => void;
+  publicHeader?: (anonymous: boolean) => ReactNode;
+  publicFooter?: ReactNode;
 }) {
   const { t } = useTranslation();
   const [session, setSession] = useState<Session | null>(null);
@@ -47,7 +49,6 @@ export function Authentication({
     if (value.user) void setLanguage(value.user.ui_language);
   }, []);
   const userId = session?.user?.id, csrf = session?.csrf_token;
-  useEffect(() => { onPresenceChange?.(Boolean(session?.user)); }, [session?.user, onPresenceChange]);
   useLayoutEffect(() => {
     if (userId) return protectSession(() => setRecovering(true), recovering);
   }, [userId, csrf, recovering]);
@@ -122,7 +123,7 @@ export function Authentication({
       setBusy(false);
     }
   }
-  return (
+  const account = (
     <section
       className="authentication"
       aria-label={t("auth.account")}
@@ -220,4 +221,10 @@ export function Authentication({
       )}
     </section>
   );
+  // Session restoration must replace the public controls in the same render.
+  return <main className={session?.user ? "app-main-shell" : "sign-in"}>
+    {!session?.user && publicHeader?.(session !== null)}
+    {account}
+    {!session?.user && publicFooter}
+  </main>;
 }
