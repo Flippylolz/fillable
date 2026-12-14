@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { Profiler } from "react";
 import { I18nextProvider } from "react-i18next";
 import { App } from "../src/App";
 import { i18n, setLanguage } from "../src/i18n";
@@ -16,6 +17,28 @@ beforeEach(async () => {
   // Match the accepted non-secure browser origin: randomUUID is unavailable.
   vi.stubGlobal("crypto", { getRandomValues: crypto.getRandomValues.bind(crypto) });
   await setLanguage("uk"); window.history.replaceState(null, "", "/documents");
+});
+
+test("the public language picker never mounts while a signed-in profile is restored", async () => {
+  window.history.replaceState(null, "", "/profile");
+  let restore!: (response: Response) => void;
+  const pending = new Promise<Response>(resolve => { restore = resolve; });
+  vi.stubGlobal("fetch", vi.fn(async (request: Request | string) => {
+    if (typeof request === "string") return Response.json({ status: "ok" });
+    if (request.url.endsWith("/api/auth/session")) return pending;
+    return defaults(request);
+  }));
+  const publicPickers: number[] = [];
+  render(<I18nextProvider i18n={i18n}>
+    <Profiler id="page" onRender={() => publicPickers.push(document.querySelectorAll(".login-language select").length)}>
+      <App />
+    </Profiler>
+  </I18nextProvider>);
+  expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+  restore(Response.json(session));
+  expect(await screen.findByRole("combobox", { name: "Мова інтерфейсу" })).toHaveValue("uk");
+  expect(screen.getAllByRole("combobox")).toHaveLength(1);
+  expect(publicPickers).not.toContain(1);
 });
 
 test("the brand is a home link to the document library", async () => {
